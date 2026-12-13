@@ -2,6 +2,8 @@ import { walkRoute } from './route.mjs';
 import { createPlaceService, crowdEstimate, distanceBetween, nearbyPlaces } from './places.mjs';
 import { createRadarMap } from './map.mjs';
 import { createSimulation } from './simulation.mjs';
+import { museumVisitStatus } from './museum-hours.mjs';
+import { createVisitDetails, updateCrowdBadge } from './visit-details.mjs';
 
 const byId = id => document.getElementById(id);
 const start = walkRoute[0];
@@ -24,7 +26,7 @@ const statuses = {
   loading: 'OpenStreetMap yükleniyor. Yerel noktalar gösteriliyor.',
   error: 'OpenStreetMap’e şu anda ulaşılamıyor. Mevcut noktalar gösteriliyor.',
   empty: 'OpenStreetMap bu alan için sonuç döndürmedi. Yerel noktalar gösteriliyor.',
-  osm: 'Noktalar OpenStreetMap’ten alındı. Doluluk tahminidir.'
+  osm: 'OpenStreetMap ve yerel müze verileri. Doluluk tahminidir.'
 };
 
 function clearGps() {
@@ -59,7 +61,8 @@ function makeCard(place) {
   const distance = document.createElement('span');
   distance.className = 'radar-place-details';
   const badge = document.createElement('span');
-  button.append(name, distance, badge);
+  const visit = createVisitDetails();
+  button.append(name, distance, visit.container, badge);
   if (place.desc) {
     const description = document.createElement('span');
     description.className = 'radar-place-description';
@@ -70,7 +73,7 @@ function makeCard(place) {
     follow = false;
     radar.showPlace(place);
   });
-  return { button, distance, badge };
+  return { button, distance, badge, visit };
 }
 
 function renderList(places) {
@@ -96,8 +99,8 @@ function renderList(places) {
     const current = list.children[index + 1];
     if (current !== card.button) list.insertBefore(card.button, current ?? null);
     card.distance.textContent = `${Math.round(place.distance)} m · Kuş uçuşu`;
-    card.badge.className = `radar-crowd crowd-${place.crowd.level}`;
-    card.badge.textContent = `Tahmini doluluk · ${place.crowd.label} %${place.crowd.score}`;
+    card.visit.update(place.visit);
+    updateCrowdBadge(card.badge, place.crowd);
   });
 }
 
@@ -105,10 +108,15 @@ function render() {
   const result = service.read(position);
   const now = new Date();
   const nearby = nearbyPlaces(result.places, position)
-    .map(place => ({ ...place, crowd: crowdEstimate(place, now) }));
+    .map(place => {
+      const visit = museumVisitStatus(place, now);
+      const crowd = !visit || visit.state === 'open' ? crowdEstimate(place, now) : null;
+      return { ...place, visit, crowd };
+    });
   const visible = nearby.filter(place => filter === 'all'
-    || (filter === 'calm' && place.crowd.level === 'low')
-    || (filter === 'museum' && place.category === 'museum'));
+    || (filter === 'calm' && place.crowd?.level === 'low')
+    || (filter === 'museum' && place.category === 'museum')
+    || (filter === 'open-museums' && place.visit?.state === 'open'));
 
   // Loading a catalog announces its nearest place once. Movement then announces boundary entries.
   const newCatalog = previousStatus !== 'osm' && result.status === 'osm';
@@ -121,7 +129,7 @@ function render() {
   radar.setPlaces(visible, announcements);
   renderList(visible);
 
-  const calmest = visible.reduce((best, place) => (best && best.crowd.score <= place.crowd.score ? best : place), null);
+  const calmest = visible.filter(place => place.crowd).reduce((best, place) => (best && best.crowd.score <= place.crowd.score ? best : place), null);
   byId('quiet-stop').textContent = calmest
     ? `${calmest.name} · ${Math.round(calmest.distance)} m · Tahmini %${calmest.crowd.score}`
     : 'Gösterilen mekânlar arasında durak önerisi yok.';

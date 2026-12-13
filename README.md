@@ -35,3 +35,16 @@ Rota bölgesindeki OpenStreetMap noktaları oturum başında toplu yüklenir.
 Bölge dışındaki GPS ve manuel konumlar için 1.000 m sorgusu, sorgu merkezinden
 en az 125 m uzaklaşıldığında yenilenir. Ekrandaki noktalar her iki modda da
 yayanın mevcut konumundan 1.000 m ile filtrelenir.
+
+## Müze ziyaret saatleri
+
+Müze kartları ve harita bilgi kutuları varsa bugünkü ziyaret saatini, gişe
+kapanışını ve açık/kapalı durumunu Ankara saatine göre gösterir. Açık müzeler
+filtresi, şu anda ziyaretçi kabul ettiği doğrulanabilen müzeleri listeler.
+
+`radar/museum-hours.mjs` yedi müzenin ziyaret programını ve kaynaklarını
+içerir. Geçici kapanışlar işlenir. Yılı belirtilmeyen kapanış duyuruları
+teyit gerektirir. Saat verisi bulunmayan müzelerde açık/kapalı tahmini
+gösterilmez. Saatler 13 Aralık 2026’da kontrol edildi. Türk resmî takvimi
+için [2026–2027 akademik takvimi](https://oidb.ankara.edu.tr/wp-content/uploads/sites/91/2026/06/2026-2027_Yili_Akademik_Takvimi-SON.pdf#page=10)
+kullanıldı.
