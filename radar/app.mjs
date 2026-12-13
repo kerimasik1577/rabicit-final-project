@@ -2,6 +2,7 @@ import { walkRoute } from './route.mjs';
 import { createPlaceService, crowdEstimate, distanceBetween, nearbyPlaces } from './places.mjs';
 import { createRadarMap } from './map.mjs';
 import { createSimulation } from './simulation.mjs';
+import { createWalkingDirections } from './directions.mjs';
 import { museumVisitStatus } from './museum-hours.mjs';
 import { createVisitDetails, updateCrowdBadge } from './visit-details.mjs';
 
@@ -12,6 +13,10 @@ let title = start.label;
 let tracePoint = start;
 let gpsWatch = null;
 let gpsRun = 0;
+let gpsFix = null;
+let selectedTarget;
+let automaticTarget;
+let requestWalkTo;
 let filter = 'all';
 let follow = true;
 let lastRender = -Infinity;
@@ -22,6 +27,13 @@ let radar;
 const list = byId('places-list');
 const notice = byId('radar-notice');
 const cards = new Map();
+const directionCard = byId('directions-card');
+const directionTitle = byId('directions-target');
+const directionSummary = byId('directions-summary');
+const directionOverview = byId('directions-overview');
+const directionNote = byId('directions-note');
+const directions = createWalkingDirections(showDirections);
+const defaultDestination = { ...start, id: 'ulus-square', name: 'Ulus Meydanı' };
 const statuses = {
   loading: 'OpenStreetMap yükleniyor. Yerel noktalar gösteriliyor.',
   error: 'OpenStreetMap’e şu anda ulaşılamıyor. Mevcut noktalar gösteriliyor.',
@@ -32,14 +44,17 @@ const statuses = {
 function clearGps() {
   gpsRun += 1;
   if (gpsWatch !== null) navigator.geolocation.clearWatch(gpsWatch);
-  gpsWatch = null;
+  gpsWatch = gpsFix = null;
+  automaticTarget = undefined;
+  directions.clear();
   byId('btn-gps').setAttribute('aria-pressed', 'false');
+  byId('gps-label').textContent = 'Konum al';
 }
 
 function setLocation(next, nextTitle, trace = false) {
   position = next;
   title = nextTitle;
-  radar.move(next, follow);
+  radar.move(next, follow, Boolean(gpsFix));
   if (trace && distanceBetween(tracePoint, next) >= 8) {
     radar.trace(next);
     tracePoint = next;
@@ -56,7 +71,7 @@ function makeCard(place) {
   button.type = 'button';
   button.className = 'radar-place-card';
   const name = document.createElement('strong');
-  name.className = 'text-sm';
+  name.className = 'radar-place-title';
   name.textContent = place.name;
   const distance = document.createElement('span');
   distance.className = 'radar-place-details';
@@ -70,8 +85,13 @@ function makeCard(place) {
     button.append(description);
   }
   button.addEventListener('click', () => {
-    follow = false;
-    radar.showPlace(place);
+    selectedTarget = place;
+    if (gpsWatch !== null) {
+      requestWalkTo(place);
+    } else {
+      follow = false;
+      radar.showPlace(place);
+    }
   });
   return { button, distance, badge, visit };
 }
@@ -113,6 +133,13 @@ function render() {
       const crowd = !visit || visit.state === 'open' ? crowdEstimate(place, now) : null;
       return { ...place, visit, crowd };
     });
+  if (gpsFix) {
+    if (!selectedTarget && !automaticTarget) {
+      automaticTarget = nearby.find(place => place.distance > 35 && (!place.visit || place.visit.state === 'open'))
+        ?? defaultDestination;
+    }
+    void directions.update(gpsFix, selectedTarget ?? automaticTarget);
+  }
   const visible = nearby.filter(place => filter === 'all'
     || (filter === 'calm' && place.crowd?.level === 'low')
     || (filter === 'museum' && place.category === 'museum')
@@ -126,7 +153,7 @@ function render() {
 
   previousNearby = new Set(nearby.map(place => place.id));
   previousStatus = result.status;
-  radar.setPlaces(visible, announcements);
+  radar.setPlaces(visible, gpsWatch === null ? announcements : []);
   renderList(visible);
 
   const calmest = visible.filter(place => place.crowd).reduce((best, place) => (best && best.crowd.score <= place.crowd.score ? best : place), null);
@@ -168,15 +195,41 @@ if (!globalThis.L) {
   initialize();
 }
 
+function showDirections({ state, target, route, fit }) {
+  const ready = state === 'ready';
+  directionCard.hidden = state === 'idle';
+  directionOverview.hidden = directionNote.hidden = !ready;
+  radar?.setDirections(route?.line ?? [], target);
+  if (state === 'idle') return;
+
+  directionTitle.textContent = target.name;
+  const labels = {
+    loading: 'Yaya rotası hesaplanıyor…',
+    locating: 'Rota için daha hassas bir GPS konumu bekleniyor…',
+    near: 'Hedefin yakınındasın.',
+    missing: 'Bu hedefe haritalanmış bir yaya rotası bulunamadı.',
+    error: 'Yaya rota hizmeti şu anda yanıt vermiyor.'
+  };
+  let summary = labels[state];
+  if (ready) {
+    const distance = route.distance >= 1000
+      ? `${(route.distance / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} km`
+      : `${Math.round(route.distance)} m`;
+    summary = `${distance} · Yaklaşık ${Math.max(1, Math.round(route.duration / 60))} dk yürüyüş`;
+  }
+  if (directionSummary.textContent !== summary) directionSummary.textContent = summary;
+  if (fit) radar.frameDirections();
+}
+
 function initialize() {
   radar = createRadarMap(globalThis.L, start, next => {
+    if (gpsWatch !== null) return;
     simulation.reset();
-    clearGps();
     follow = true;
     resetTrace(next);
     setLocation(next, 'Haritada seçilen konum');
     update();
-  });
+  }, target => requestWalkTo(target));
 
   const simulation = createSimulation(walkRoute, (next, index, waypoint) => {
     setLocation(next, index === walkRoute.length - 1 ? 'Yürüyüş tamamlandı' : walkRoute[index].label, true);
@@ -190,7 +243,7 @@ function initialize() {
     const labels = { ready: 'Başlat', walking: 'Duraklat', paused: 'Sürdür', finished: 'Yeniden başlat' };
     byId('sim-text').textContent = labels[state];
     byId('sim-icon').textContent = state === 'walking' ? '⏸' : '🚶';
-    byId('sim-progress-card').classList.toggle('hidden', state === 'ready');
+    byId('sim-progress-card').hidden = state === 'ready';
     if (state === 'paused') render();
   });
 
@@ -214,13 +267,7 @@ function initialize() {
 
   byId('btn-sim').addEventListener('click', toggleWalk);
   byId('sim-speed').addEventListener('change', event => simulation.setSpeed(event.target.value));
-  byId('btn-gps').addEventListener('click', () => {
-    if (gpsWatch !== null) {
-      clearGps();
-      title = 'GPS takibi durduruldu';
-      render();
-      return;
-    }
+  function startGps() {
     if (!navigator.geolocation) {
       title = 'Bu tarayıcı konum servisini desteklemiyor';
       render();
@@ -235,8 +282,18 @@ function initialize() {
     gpsWatch = navigator.geolocation.watchPosition(({ coords }) => {
       if (run !== gpsRun) return;
       const next = { lat: coords.latitude, lng: coords.longitude };
-      if (firstFix) resetTrace(next);
+      if (firstFix) {
+        resetTrace(next);
+        radar.center(next);
+      }
       firstFix = false;
+      if (coords.accuracy <= 100) {
+        gpsFix = next;
+      } else if (!gpsFix) {
+        showDirections({ state: 'locating', target: selectedTarget ?? { name: 'Yaya rotası' } });
+      } else {
+        return;
+      }
       setLocation(next, 'Cihaz konumu', true);
       update();
     }, error => {
@@ -246,6 +303,29 @@ function initialize() {
       render();
     }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 10_000 });
     byId('btn-gps').setAttribute('aria-pressed', 'true');
+    byId('gps-label').textContent = 'Takibi durdur';
+  }
+
+  requestWalkTo = target => {
+    selectedTarget = target;
+    follow = true;
+    if (gpsWatch === null) startGps();
+    else if (!gpsFix) showDirections({ state: 'locating', target });
+    else update();
+  };
+
+  byId('btn-gps').addEventListener('click', () => {
+    if (gpsWatch === null) {
+      startGps();
+    } else {
+      clearGps();
+      title = 'GPS takibi durduruldu';
+      render();
+    }
+  });
+  directionOverview.addEventListener('click', () => {
+    follow = true;
+    radar.frameDirections();
   });
 
   document.querySelectorAll('.filter-btn').forEach(button => {
@@ -254,8 +334,7 @@ function initialize() {
   document.querySelectorAll('.tab-btn').forEach(button => {
     button.addEventListener('click', () => {
       document.querySelectorAll('.tab-btn').forEach(tab => {
-        tab.classList.toggle('text-blue-600', tab === button);
-        tab.classList.toggle('text-slate-400', tab !== button);
+        tab.classList.toggle('active', tab === button);
       });
       if (button.dataset.tab === 'walk') toggleWalk();
       if (button.dataset.tab === 'calm') setFilter('calm');

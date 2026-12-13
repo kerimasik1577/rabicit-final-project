@@ -3,192 +3,106 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RabiCit — Altındağ 1 km Konum & Yürüyüş Radarı</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Leaflet Harita CSS -->
+  <title>RabiCit — Altındağ Yürüyüş Radarı</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./radar/radar.css" />
-  <style>
-    body {
-      font-family: 'Inter', sans-serif;
-    }
-    h1, h2, h3, .font-display {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-    }
-    /* Harita katmanlarının üst üste binmesini önlemek için */
-    #map {
-      z-index: 1;
-    }
-    /* Özel kaydırma çubuğu */
-    ::-webkit-scrollbar {
-      width: 4px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
-    }
-    /* Mobil cihaz çerçevesi (Masaüstünde Figma yakalaması için 393x852 iPhone ölçüsü) */
-    @media (min-width: 640px) {
-      .mobile-shell {
-        width: 393px;
-        height: 852px;
-        border-radius: 44px;
-        border: 10px solid #0f172a;
-        box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.35);
-      }
-    }
-  </style>
 </head>
-<body class="bg-slate-200 text-slate-900 min-h-screen flex items-center justify-center sm:py-6">
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="site-brand">
+        <div class="site-mark" aria-hidden="true">R</div>
+        <div>
+          <h1>RabiCit</h1>
+          <p>Altındağ, Ankara</p>
+        </div>
+      </div>
 
-  <!-- FİGMA UYUMLU MOBİL UYGULAMA ÇERÇEVESİ (393x852) -->
-  <div id="figma-mobile-frame" class="mobile-shell w-full h-screen bg-white relative overflow-hidden flex flex-col">
+      <nav class="site-nav" aria-label="Harita ve yürüyüş">
+        <button type="button" data-tab="radar" class="tab-btn active">Radar</button>
+        <button type="button" data-tab="walk" class="tab-btn">Yürüyüş</button>
+        <button type="button" data-tab="calm" class="tab-btn">Sakin rotalar</button>
+        <button type="button" data-tab="district" class="tab-btn">Altındağ</button>
+      </nav>
 
-    <!-- iOS DURUM ÇUBUĞU (Figma Tasarımı İçin) -->
-    <div class="bg-white/95 backdrop-blur-md px-6 pt-2.5 pb-1 flex items-center justify-between text-[11px] font-bold text-slate-900 z-40 shrink-0">
-      <time id="ankara-clock" aria-label="Ankara saati" title="Ankara saati">--:--</time>
-      <div class="w-24 h-5 bg-slate-950 rounded-full"></div>
-      <div class="flex items-center gap-1.5">
-        <span>5G</span>
-        <span class="w-5 h-2.5 border border-slate-900 rounded-[3px] p-[1px] inline-flex items-center">
-          <span class="w-full h-full bg-slate-900 rounded-[1px]"></span>
-        </span>
+      <div class="header-actions">
+        <time id="ankara-clock" aria-label="Ankara saati" title="Ankara saati">--:--</time>
+        <button type="button" id="btn-gps" class="gps-button" aria-pressed="false">
+          <span aria-hidden="true">⌖</span>
+          <span id="gps-label">Konum al</span>
+        </button>
       </div>
     </div>
+  </header>
 
-    <!-- MOBİL ÜST BAŞLIK & KONTROL BARI -->
-    <header class="bg-white/95 backdrop-blur-md border-b border-slate-100 px-4 py-2.5 flex items-center justify-between gap-2 z-30 shrink-0">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center font-display font-extrabold text-base shadow-sm">
-          R
-        </div>
-        <div>
-          <div class="flex items-center gap-1.5">
-            <h1 class="text-sm font-extrabold text-slate-900 leading-none">RabiCit</h1>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold bg-blue-50 text-blue-700 rounded-md">Altındağ</span>
-          </div>
-          <p class="text-[11px] text-slate-500 mt-0.5">1 km Tarih & Kalabalık Radarı</p>
-        </div>
-      </div>
+  <main class="workspace">
+    <section class="map-panel" aria-label="Yürüyüş radarı">
+      <div id="map" aria-label="Altındağ yürüyüş haritası"></div>
 
-      <button id="btn-gps" aria-pressed="false" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 transition flex items-center gap-1 cursor-pointer">
-        <span>📍</span>
-        <span>GPS</span>
-      </button>
-    </header>
-
-    <!-- TAM EKRAN ALTINDAĞ HARİTA ALANI -->
-    <div class="relative flex-1 w-full overflow-hidden">
-      
-      <!-- ÜST YÜZEN KONUM & ROTA KARTI -->
-      <div class="absolute top-2.5 left-3 right-3 z-[500] pointer-events-none flex flex-col gap-1.5">
-        <div class="bg-white/95 backdrop-blur-md border border-slate-200/80 rounded-2xl px-3 py-2 shadow-sm pointer-events-auto flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span id="status-dot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
-            <div class="truncate">
-              <div id="status-title" class="text-[11px] font-bold text-slate-800 truncate">Ulus Meydanı (Başlangıç)</div>
-              <div id="status-coords" class="text-[10px] text-slate-500">39.94250, 32.85420 • Yarıçap: 1 km</div>
+      <div class="map-tools">
+        <div class="map-toolbar">
+          <div class="map-position">
+            <span class="position-dot" aria-hidden="true"></span>
+            <div>
+              <div id="status-title">Ulus Meydanı</div>
+              <div id="status-coords">39.94250, 32.85420 · Yarıçap: 1 km</div>
             </div>
           </div>
-          <button id="btn-sim" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white transition flex items-center gap-1 shrink-0 shadow-sm cursor-pointer">
-            <span id="sim-icon" aria-hidden="true">🚶</span>
-            <span id="sim-text">Başlat</span>
-          </button>
-          <select id="sim-speed" aria-label="Yürüyüş hızı" class="px-1.5 py-1.5 rounded-lg bg-slate-100 text-slate-800 text-[11px] font-bold">
-            <option value="1">1x</option>
-            <option value="2">2x</option>
-            <option value="5">5x</option>
-          </select>
+          <div class="simulation-tools" aria-label="Yürüyüş simülasyonu">
+            <button type="button" id="btn-sim">
+              <span id="sim-icon" aria-hidden="true">🚶</span>
+              <span id="sim-text">Başlat</span>
+            </button>
+            <select id="sim-speed" aria-label="Yürüyüş hızı">
+              <option value="1">1x</option>
+              <option value="2">2x</option>
+              <option value="5">5x</option>
+            </select>
+          </div>
         </div>
-
-        <!-- Simülasyon Adım Rozeti -->
-        <div id="sim-progress-card" class="hidden self-start bg-slate-900/90 text-white backdrop-blur-md rounded-xl px-3 py-1.5 shadow-sm pointer-events-auto text-[10px] flex items-center gap-1.5">
-          <span class="text-blue-400 font-bold">Rota:</span>
+        <div id="sim-progress-card" class="sim-progress" hidden>
+          <strong>Rota</strong>
           <span id="sim-step-label">Ulus Meydanı</span>
         </div>
       </div>
-
-      <!-- HARİTA CONTAINER -->
-      <div id="map" class="w-full h-full" aria-label="Altındağ yürüyüş haritası"></div>
-    </div>
-
-    <!-- ALT ÇEKMECE PANELİ (BOTTOM SHEET - FİGMA KART DÜZENİ) -->
-    <section class="bg-white rounded-t-3xl shadow-[0_-8px_25px_rgba(15,23,42,0.08)] border-t border-slate-200/80 z-30 flex flex-col h-[46%] shrink-0">
-      
-      <!-- Çekmece Tutamacı (Handle) -->
-      <div class="w-full pt-2 pb-1 flex justify-center">
-        <div class="w-10 h-1 rounded-full bg-slate-300"></div>
-      </div>
-
-      <!-- BAŞLIK & FİLTRE CHİPLERİ -->
-      <div class="px-4 pb-2.5 border-b border-slate-100">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide">1 km içindeki mekânlar</h2>
-          <span id="nearby-count" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-600 text-white">0</span>
-        </div>
-        <p id="radar-notice" role="status" class="text-[11px] text-slate-600 mb-1.5"></p>
-        <div class="flex gap-1.5 overflow-x-auto pb-0.5">
-          <button data-filter="all" aria-pressed="true" class="filter-btn active px-3 py-1 rounded-full text-[11px] font-semibold bg-blue-600 text-white transition cursor-pointer shrink-0">
-            Tümü
-          </button>
-          <button data-filter="calm" aria-pressed="false" class="filter-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer shrink-0">
-            Düşük yoğunluk
-          </button>
-          <button data-filter="museum" aria-pressed="false" class="filter-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer shrink-0">
-            Müzeler
-          </button>
-          <button data-filter="open-museums" aria-pressed="false" class="filter-btn px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer shrink-0">
-            Açık müzeler
-          </button>
-        </div>
-      </div>
-
-      <!-- KAYDIRILABİLİR MEKAN KARTLARI -->
-      <div id="places-list" class="flex-1 overflow-y-auto px-4 py-2.5 space-y-2.5">
-        <p id="places-empty" class="text-xs text-slate-600"></p>
-      </div>
-
-      <!-- KOMPAKT AI SAKİN ROTA BANNER -->
-      <div class="mx-3 mb-2 p-2.5 rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 flex items-start gap-2">
-        <div class="w-6 h-6 rounded-lg bg-blue-600 text-white flex items-center justify-center text-[10px] font-extrabold shrink-0 mt-0.5">
-          ↗
-        </div>
-        <div class="text-[11px] leading-snug text-slate-700">
-          <strong class="text-blue-900 block">Daha sakin bir durak</strong>
-          <span id="quiet-stop">Yakındaki mekânlar yükleniyor…</span>
-        </div>
-      </div>
-
-      <!-- MOBİL ALT NAVİGASYON BARI (TAB BAR) -->
-      <nav class="bg-white border-t border-slate-100 px-6 py-2 flex items-center justify-between text-[10px] font-semibold text-slate-400 shrink-0">
-        <button data-tab="radar" class="tab-btn flex flex-col items-center gap-0.5 text-blue-600 cursor-pointer">
-          <span class="text-base">🗺️</span>
-          <span>Radar</span>
-        </button>
-        <button data-tab="walk" class="tab-btn flex flex-col items-center gap-0.5 hover:text-slate-700 cursor-pointer">
-          <span class="text-base">🚶</span>
-          <span>Yürüyüş</span>
-        </button>
-        <button data-tab="calm" class="tab-btn flex flex-col items-center gap-0.5 hover:text-slate-700 cursor-pointer">
-          <span class="text-base">✨</span>
-          <span>Sakin Rotalar</span>
-        </button>
-        <button data-tab="district" class="tab-btn flex flex-col items-center gap-0.5 hover:text-slate-700 cursor-pointer">
-          <span class="text-base">🏛️</span>
-          <span>Altındağ</span>
-        </button>
-      </nav>
     </section>
 
-  </div>
+    <aside class="radar-sidebar" aria-labelledby="places-title">
+      <section id="directions-card" class="radar-directions" aria-label="Yaya rotası" hidden>
+        <div class="radar-directions-heading">
+          <strong id="directions-target"></strong>
+          <button id="directions-overview" type="button" hidden>Haritaya sığdır</button>
+        </div>
+        <p id="directions-summary" role="status"></p>
+        <p id="directions-note" hidden>OpenStreetMap yaya yollarını kullanır. Yolu ve geçitleri bulunduğun yerde kontrol et.</p>
+      </section>
 
-  <!-- Leaflet Harita JS -->
+      <div class="places-toolbar">
+        <div class="places-heading">
+          <h2 id="places-title">Yakındaki mekânlar</h2>
+          <span id="nearby-count">0</span>
+        </div>
+        <p id="radar-notice" role="status"></p>
+        <div class="place-filters" aria-label="Mekân filtreleri">
+          <button type="button" data-filter="all" aria-pressed="true" class="filter-btn">Tümü</button>
+          <button type="button" data-filter="calm" aria-pressed="false" class="filter-btn">Düşük yoğunluk</button>
+          <button type="button" data-filter="museum" aria-pressed="false" class="filter-btn">Müzeler</button>
+          <button type="button" data-filter="open-museums" aria-pressed="false" class="filter-btn">Açık müzeler</button>
+        </div>
+      </div>
+
+      <div id="places-list">
+        <p id="places-empty"></p>
+      </div>
+
+      <div class="quiet-stop">
+        <strong>Daha sakin bir durak</strong>
+        <span id="quiet-stop">Yakındaki mekânlar yükleniyor…</span>
+      </div>
+    </aside>
+  </main>
+
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script type="module" src="./radar/app.mjs"></script>
 </body>
