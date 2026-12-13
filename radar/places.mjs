@@ -1,4 +1,5 @@
 import { altindagPlaces, walkRoute } from './route.mjs';
+import { museumAliases } from './museum-hours.mjs';
 
 export const RADIUS_METERS = 1000;
 const REFRESH_METERS = 125;
@@ -47,6 +48,17 @@ function nameKey(name) {
   return name.toLocaleLowerCase('tr-TR').replace(/\s*\([^)]*\)/g, '').replace(/[^\p{L}\p{N}]/gu, '');
 }
 
+const catalogMuseums = altindagPlaces.filter(place => place.category === 'museum').map(place => ({
+  place, aliases: museumAliases(place.id).map(nameKey)
+}));
+
+function matchMuseum(tags, position) {
+  const names = [tags?.['name:tr'], tags?.name, tags?.['name:en'], tags?.alt_name]
+    .filter(Boolean).flatMap(name => name.split(';').map(value => nameKey(value).replace(/^ankara/, '')));
+  return catalogMuseums.find(({ place, aliases }) => distanceBetween(place, position) < 350
+    && names.some(name => aliases.some(alias => name.startsWith(alias))))?.place;
+}
+
 function normalize(payload) {
   if (!Array.isArray(payload.elements) || payload.remark) throw new Error('Incomplete Overpass response');
   const places = new Map();
@@ -54,6 +66,11 @@ function normalize(payload) {
     const name = (tags?.['name:tr'] || tags?.name)?.trim();
     const position = { lat: lat ?? center?.lat, lng: lon ?? center?.lon };
     if (!name || !Number.isFinite(position.lat) || !Number.isFinite(position.lng)) continue;
+    const museum = matchMuseum(tags, position);
+    if (museum) {
+      places.set(museum.id, museum);
+      continue;
+    }
     const category = tags.tourism === 'museum' ? 'museum'
       : tags.historic === 'castle' ? 'castle'
       : tags.historic === 'monument' ? 'monument' : 'attraction';
@@ -94,7 +111,10 @@ export function createPlaceService(onUpdate) {
       const response = await fetch(`${OVERPASS}?${new URLSearchParams({ data: buildQuery(position) })}`,
         { signal: AbortSignal.timeout(16_000) });
       if (!response.ok) throw new Error(`Overpass HTTP ${response.status}`);
-      const places = normalize(await response.json());
+      const osmPlaces = normalize(await response.json());
+      const places = osmPlaces.length
+        ? [...osmPlaces, ...catalogMuseums.map(({ place }) => place).filter(museum => !osmPlaces.includes(museum))]
+        : [];
       if (regionalRequest) regional = places;
       else local = { center: position, places };
       lastError = null;

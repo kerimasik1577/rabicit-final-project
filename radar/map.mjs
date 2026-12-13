@@ -1,4 +1,5 @@
 import { RADIUS_METERS } from './places.mjs';
+import { createVisitDetails, updateCrowdBadge } from './visit-details.mjs';
 
 const DISTRICT_CENTER = [39.9410, 32.8615];
 const ANKARA_BOUNDARY = [
@@ -26,14 +27,14 @@ function popupContent(place) {
   const distance = document.createElement('span');
   distance.className = 'radar-popup-distance';
   const badge = document.createElement('span');
-  badge.className = 'radar-crowd';
-  card.append(title, distance, badge);
+  const visit = createVisitDetails(true);
+  card.append(title, distance, visit.container, badge);
   return {
     card,
     update(current) {
       distance.textContent = `Yayaya ${Math.round(current.distance)} m`;
-      badge.className = `radar-crowd crowd-${current.crowd.level}`;
-      badge.textContent = `Tahmini doluluk · ${current.crowd.label} %${current.crowd.score}`;
+      visit.update(current.visit);
+      updateCrowdBadge(badge, current.crowd);
     }
   };
 }
@@ -94,11 +95,12 @@ export function createRadarMap(L, start, onSelectPosition) {
     }
 
     for (const place of places) {
+      const level = place.crowd?.level ?? 'inactive';
       let pin = pins.get(place.id);
       if (!pin) {
         const popup = popupContent(place);
         const marker = L.marker(asLatLng(place), {
-          icon: pinIcon(L, place.crowd.level), title: place.name, alt: place.name
+          icon: pinIcon(L, level), title: place.name, alt: place.name
         }).bindPopup(popup.card, { autoPan: false, maxWidth: 225, closeOnClick: false }).addTo(map);
         marker.on('popupopen', () => {
           openCount += 1;
@@ -113,12 +115,12 @@ export function createRadarMap(L, start, onSelectPosition) {
           // Give a marker click time to finish switching between popups.
           queueMicrotask(nextPopup);
         });
-        pin = { marker, popup, level: place.crowd.level };
+        pin = { marker, popup, level };
         pins.set(place.id, pin);
       }
-      if (pin.level !== place.crowd.level) {
-        pin.marker.setIcon(pinIcon(L, place.crowd.level));
-        pin.level = place.crowd.level;
+      if (pin.level !== level) {
+        pin.marker.setIcon(pinIcon(L, level));
+        pin.level = level;
       }
       pin.popup.update(place);
     }

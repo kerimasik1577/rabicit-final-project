@@ -75,3 +75,27 @@
 @media (min-width: 640px) {
   #figma-mobile-frame { height: min(852px, calc(100dvh - 2rem)); }
 }
+
+.crowd-inactive { --pin: #64748b; }
+
+.radar-visit {
+  display: grid;
+  gap: 3px;
+  color: #475569;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.radar-visit[hidden] { display: none; }
+
+.radar-visit-badge {
+  width: fit-content;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #334155;
+  font-weight: 700;
+}
+
+.visit-open { background: #dcfce7; color: #166534; }
+.visit-tickets, .visit-uncertain { background: #fef3c7; color: #92400e; }
