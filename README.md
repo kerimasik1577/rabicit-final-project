@@ -48,3 +48,16 @@ teyit gerektirir. Saat verisi bulunmayan müzelerde açık/kapalı tahmini
 gösterilmez. Saatler 13 Aralık 2026’da kontrol edildi. Türk resmî takvimi
 için [2026–2027 akademik takvimi](https://oidb.ankara.edu.tr/wp-content/uploads/sites/91/2026/06/2026-2027_Yili_Akademik_Takvimi-SON.pdf#page=10)
 kullanıldı.
+
+## GPS ile yaya rotası
+
+**Konum al**, cihazın konumunu haritada izler ve seçilen mekâna yaya rotası
+çizer. Henüz hedef seçilmediyse yakındaki ziyaret edilebilir bir durak,
+yakında uygun bir durak yoksa Ulus Meydanı seçilir. Bir mekân kartındaki
+**Buraya yürü** düğmesi doğrudan o hedef için konum alır.
+
+Başlangıç ve hedef koordinatları FOSSGIS’in OpenStreetMap tabanlı OSRM
+yaya sunucusuna gönderilir. Yanıttaki yürüyüş seçenekleri arasından en
+kısa olanı gösterilir ve konum en az 50 m değiştiğinde rota yeniden
+hesaplanabilir. Harita verisinde bulunmayan anlık yol ve geçit koşulları
+rota hesabına yansımaz. Rota servisi için API anahtarı gerekmez.

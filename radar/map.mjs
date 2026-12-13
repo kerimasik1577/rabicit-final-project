@@ -19,7 +19,7 @@ function pinIcon(L, level) {
   });
 }
 
-function popupContent(place) {
+function popupContent(place, onWalkTo) {
   const card = document.createElement('div');
   card.className = 'radar-popup';
   const title = document.createElement('strong');
@@ -28,7 +28,12 @@ function popupContent(place) {
   distance.className = 'radar-popup-distance';
   const badge = document.createElement('span');
   const visit = createVisitDetails(true);
-  card.append(title, distance, visit.container, badge);
+  const routeButton = document.createElement('button');
+  routeButton.type = 'button';
+  routeButton.className = 'radar-route-button';
+  routeButton.textContent = 'Buraya yürü';
+  routeButton.addEventListener('click', () => onWalkTo(place));
+  card.append(title, distance, visit.container, badge, routeButton);
   return {
     card,
     update(current) {
@@ -39,7 +44,7 @@ function popupContent(place) {
   };
 }
 
-export function createRadarMap(L, start, onSelectPosition) {
+export function createRadarMap(L, start, onSelectPosition, onWalkTo) {
   const map = L.map('map', { zoomControl: false }).setView(asLatLng(start), 14);
   L.control.zoom({ position: 'bottomright' }).addTo(map);
   const street = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -61,6 +66,14 @@ export function createRadarMap(L, start, onSelectPosition) {
     fillOpacity: 0.10, weight: 2, dashArray: '6, 6', interactive: false
   }).addTo(map);
   const path = L.polyline([asLatLng(start)], { color: '#2563eb', weight: 4, interactive: false }).addTo(map);
+  const routeOutline = L.polyline([], { color: '#fff', weight: 10, interactive: false }).addTo(map);
+  const routeLine = L.polyline([], {
+    className: 'radar-route-line', color: '#1d4ed8', weight: 6, interactive: false,
+    attribution: '<a href="https://routing.openstreetmap.de/about.html">OSRM / FOSSGIS</a> · <a href="https://www.openstreetmap.org/fixthemap">Haritayı düzelt</a>'
+  });
+  const destination = L.circleMarker(asLatLng(start), {
+    radius: 7, color: '#fff', weight: 3, fillColor: '#1d4ed8', fillOpacity: 1, interactive: false
+  });
   const walker = L.marker(asLatLng(start), {
     icon: L.divIcon({
       className: 'radar-map-icon', html: '<span class="radar-walker" aria-hidden="true">🚶</span>',
@@ -98,7 +111,7 @@ export function createRadarMap(L, start, onSelectPosition) {
       const level = place.crowd?.level ?? 'inactive';
       let pin = pins.get(place.id);
       if (!pin) {
-        const popup = popupContent(place);
+        const popup = popupContent(place, onWalkTo);
         const marker = L.marker(asLatLng(place), {
           icon: pinIcon(L, level), title: place.name, alt: place.name
         }).bindPopup(popup.card, { autoPan: false, maxWidth: 225, closeOnClick: false }).addTo(map);
@@ -131,18 +144,41 @@ export function createRadarMap(L, start, onSelectPosition) {
     nextPopup();
   }
 
-  function move(position, follow) {
+  function move(position, follow, gps = false) {
     const location = asLatLng(position);
     walker.setLatLng(location);
     circle.setLatLng(location);
-    if (follow && map.latLngToContainerPoint(location).distanceTo(map.getSize().divideBy(2)) > 38) {
-      map.panTo(location, { animate: false });
-    }
+    if (!follow) return;
+    const point = map.latLngToContainerPoint(location);
+    const size = map.getSize();
+    const outside = gps
+      ? point.x < 36 || point.x > size.x - 36 || point.y < 64 || point.y > size.y - 100
+      : point.distanceTo(size.divideBy(2)) > 38;
+    if (outside) map.panTo(location, { animate: false });
+  }
+
+  function frameDirections() {
+    if (!map.hasLayer(routeLine)) return;
+    map.closePopup();
+    map.fitBounds(routeLine.getBounds().extend(destination.getLatLng()), {
+      paddingTopLeft: [28, 76], paddingBottomRight: [28, 100], maxZoom: 18, animate: false
+    });
   }
 
   map.on('click', event => onSelectPosition(event.latlng));
   return {
-    move, setPlaces,
+    move, setPlaces, frameDirections,
+    setDirections(line, target) {
+      routeOutline.setLatLngs(line);
+      routeLine.setLatLngs(line);
+      if (!line.length) {
+        routeLine.remove();
+        destination.remove();
+        return;
+      }
+      destination.setLatLng(asLatLng(target)).addTo(map);
+      routeLine.addTo(map);
+    },
     trace: position => path.addLatLng(asLatLng(position)),
     clearPath: position => path.setLatLngs([asLatLng(position)]),
     overview: () => map.setView(DISTRICT_CENTER, 14),

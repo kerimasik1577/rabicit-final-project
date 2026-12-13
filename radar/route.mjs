@@ -12,7 +12,7 @@ export const altindagPlaces = [
   { id: 'local/11', name: "Arslanhane Camii (Ahi Şerafettin)", category: "monument", lat: 39.9367, lng: 32.8653, desc: "13. yüzyıl Anadolu Selçuklu ahşap direkli mimarisinin eşsiz örneği." },
   { id: 'local/12', name: "Hamamönü Tarihi Konakları", category: "attraction", lat: 39.9333, lng: 32.8639, desc: "Restore edilmiş 19. yüzyıl sivil Osmanlı mimarisi ve kültür sokakları." },
   { id: 'local/13', name: "Tacettin Dergâhı", category: "monument", lat: 39.9319, lng: 32.8669, desc: "Mehmet Akif Ersoy'un İstiklal Marşı'nı kaleme aldığı tarihi mekân." },
-  { id: 'local/14', name: "Ulucanlar Cezaevi Müzesi", category: "museum", lat: 39.9389, lng: 32.8758, desc: "1925'te inşa edilen ve müzeye dönüştürülen tarihi cezaevi." }
+  { id: 'local/14', name: "Ulucanlar Cezaevi Müzesi", category: "museum", lat: 39.938163, lng: 32.873268, desc: "1925'te inşa edilen ve müzeye dönüştürülen tarihi cezaevi." }
 ];
 
 // Ulus → Hacı Bayram → Kale → Hamamönü
