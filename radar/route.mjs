@@ -26,4 +26,3 @@ export const walkRoute = [
   { lat: 39.9368, lng: 32.8648, label: "Arslanhane & Samanpazarı" },
   { lat: 39.9335, lng: 32.8642, label: "Hamamönü Tarihi Meydanı" }
 ];
-
