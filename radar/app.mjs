@@ -167,6 +167,7 @@ function initialize() {
     byId('sim-text').textContent = labels[state];
     byId('sim-icon').textContent = state === 'walking' ? '⏸' : '🚶';
     byId('sim-progress-card').classList.toggle('hidden', state === 'ready');
+    if (state === 'paused') render();
   });
 
   function toggleWalk() {
