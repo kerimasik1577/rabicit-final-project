@@ -1,0 +1,153 @@
+import { RADIUS_METERS } from './places.mjs';
+
+const DISTRICT_CENTER = [39.9410, 32.8615];
+const ANKARA_BOUNDARY = [
+  [39.9560, 32.8480], [39.9585, 32.8660], [39.9520, 32.8850],
+  [39.9360, 32.8860], [39.9280, 32.8710], [39.9305, 32.8520], [39.9415, 32.8465]
+];
+
+function asLatLng({ lat, lng }) {
+  return [lat, lng];
+}
+
+function pinIcon(L, level) {
+  return L.divIcon({
+    className: 'radar-map-icon',
+    html: `<span class="radar-pin crowd-${level}"></span>`,
+    iconSize: [20, 20], iconAnchor: [10, 10], popupAnchor: [0, -12]
+  });
+}
+
+function popupContent(place) {
+  const card = document.createElement('div');
+  card.className = 'radar-popup';
+  const title = document.createElement('strong');
+  title.textContent = place.name;
+  const distance = document.createElement('span');
+  distance.className = 'radar-popup-distance';
+  const badge = document.createElement('span');
+  badge.className = 'radar-crowd';
+  card.append(title, distance, badge);
+  return {
+    card,
+    update(current) {
+      distance.textContent = `Yayaya ${Math.round(current.distance)} m`;
+      badge.className = `radar-crowd crowd-${current.crowd.level}`;
+      badge.textContent = `Tahmini doluluk · ${current.crowd.label} %${current.crowd.score}`;
+    }
+  };
+}
+
+export function createRadarMap(L, start, onSelectPosition) {
+  const map = L.map('map', { zoomControl: false }).setView(asLatLng(start), 14);
+  L.control.zoom({ position: 'bottomright' }).addTo(map);
+  const street = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(map);
+  const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19,
+    attribution: '&copy; Esri'
+  });
+  L.control.layers({ 'Altındağ Sokak Haritası': street, 'Altındağ Uydu Görünümü': satellite },
+    null, { position: 'bottomleft' }).addTo(map);
+  L.polygon(ANKARA_BOUNDARY, {
+    color: '#1d4ed8', weight: 2, opacity: 0.65, fillOpacity: 0.04, dashArray: '8, 6'
+  }).addTo(map).bindTooltip('Altındağ Tarihi ve Kültürel Bölge Sınırı', { sticky: true });
+
+  const circle = L.circle(asLatLng(start), {
+    radius: RADIUS_METERS, color: '#2563eb', fillColor: '#3b82f6',
+    fillOpacity: 0.10, weight: 2, dashArray: '6, 6', interactive: false
+  }).addTo(map);
+  const path = L.polyline([asLatLng(start)], { color: '#2563eb', weight: 4, interactive: false }).addTo(map);
+  const walker = L.marker(asLatLng(start), {
+    icon: L.divIcon({
+      className: 'radar-map-icon', html: '<span class="radar-walker" aria-hidden="true">🚶</span>',
+      iconSize: [28, 28], iconAnchor: [14, 14]
+    }),
+    zIndexOffset: 1000, interactive: false, keyboard: false
+  }).addTo(map);
+  const pins = new Map();
+  const queue = new Set();
+  let autoTimer;
+  let autoId;
+  let openCount = 0;
+
+  function nextPopup() {
+    if (openCount > 0 || !queue.size) return;
+    const id = queue.values().next().value;
+    queue.delete(id);
+    const pin = pins.get(id);
+    if (!pin) return;
+    autoId = id;
+    pin.marker.openPopup();
+    autoTimer = setTimeout(() => pin.marker.closePopup(), 5000);
+  }
+
+  function setPlaces(places, announcements) {
+    const visible = new Set(places.map(place => place.id));
+    for (const [id, pin] of pins) {
+      if (visible.has(id)) continue;
+      queue.delete(id);
+      pin.marker.remove();
+      pins.delete(id);
+    }
+
+    for (const place of places) {
+      let pin = pins.get(place.id);
+      if (!pin) {
+        const popup = popupContent(place);
+        const marker = L.marker(asLatLng(place), {
+          icon: pinIcon(L, place.crowd.level), title: place.name, alt: place.name
+        }).bindPopup(popup.card, { autoPan: false, maxWidth: 225, closeOnClick: false }).addTo(map);
+        marker.on('popupopen', () => {
+          openCount += 1;
+          queue.delete(place.id);
+        });
+        marker.on('popupclose', () => {
+          openCount -= 1;
+          if (autoId === place.id) {
+            clearTimeout(autoTimer);
+            autoId = undefined;
+          }
+          // Give a marker click time to finish switching between popups.
+          queueMicrotask(nextPopup);
+        });
+        pin = { marker, popup, level: place.crowd.level };
+        pins.set(place.id, pin);
+      }
+      if (pin.level !== place.crowd.level) {
+        pin.marker.setIcon(pinIcon(L, place.crowd.level));
+        pin.level = place.crowd.level;
+      }
+      pin.popup.update(place);
+    }
+
+    for (const place of announcements) {
+      if (pins.has(place.id) && !pins.get(place.id).marker.isPopupOpen()) queue.add(place.id);
+    }
+    nextPopup();
+  }
+
+  function move(position, follow) {
+    const location = asLatLng(position);
+    walker.setLatLng(location);
+    circle.setLatLng(location);
+    if (follow && map.latLngToContainerPoint(location).distanceTo(map.getSize().divideBy(2)) > 38) {
+      map.panTo(location, { animate: false });
+    }
+  }
+
+  map.on('click', event => onSelectPosition(event.latlng));
+  return {
+    move, setPlaces,
+    trace: position => path.addLatLng(asLatLng(position)),
+    clearPath: position => path.setLatLngs([asLatLng(position)]),
+    overview: () => map.setView(DISTRICT_CENTER, 14),
+    center: position => map.panTo(asLatLng(position), { animate: false }),
+    showPlace(place) {
+      map.panTo(asLatLng(place), { animate: false });
+      pins.get(place.id)?.marker.openPopup();
+    }
+  };
+}
