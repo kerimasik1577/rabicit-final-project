@@ -1,0 +1,77 @@
+.radar-map-icon { background: transparent; border: 0; }
+
+.radar-walker,
+.radar-pin {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border: 2px solid white;
+  box-sizing: border-box;
+  box-shadow: 0 2px 8px #0f172a55;
+}
+
+.radar-walker {
+  border-radius: 50%;
+  background: #dbeafe;
+  font-size: 17px;
+}
+
+.radar-pin {
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--pin);
+}
+
+.radar-pin::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: white;
+}
+
+.crowd-low { --pin: #047857; --badge-bg: #d1fae5; --badge-ink: #065f46; }
+.crowd-medium { --pin: #b45309; --badge-bg: #fef3c7; --badge-ink: #92400e; }
+.crowd-high { --pin: #be123c; --badge-bg: #ffe4e6; --badge-ink: #9f1239; }
+
+.radar-popup {
+  display: grid;
+  gap: 4px;
+  min-width: 140px;
+  color: #0f172a;
+}
+
+.radar-popup-distance { color: #1d4ed8; }
+.radar-crowd {
+  width: fit-content;
+  border-radius: 999px;
+  padding: 2px 7px;
+  background: var(--badge-bg);
+  color: var(--badge-ink);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.radar-place-card {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 12px;
+  color: #0f172a;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  text-align: left;
+}
+
+.radar-place-card:hover { border-color: #60a5fa; }
+.radar-place-card:focus-visible { outline: 2px solid #2563eb; }
+.radar-place-details { color: #1d4ed8; font-size: 12px; }
+.radar-place-description { color: #475569; font-size: 12px; }
+.filter-btn[aria-pressed="true"] { background-color: #2563eb; color: white; }
+#figma-mobile-frame { height: 100dvh; }
+@media (min-width: 640px) {
+  #figma-mobile-frame { height: min(852px, calc(100dvh - 2rem)); }
+}
