@@ -144,6 +144,22 @@ function update() {
 }
 
 const service = createPlaceService(render);
+const clock = byId('ankara-clock');
+const ankaraClock = new Intl.DateTimeFormat('tr-TR', {
+  timeZone: 'Europe/Istanbul', hourCycle: 'h23', hour: '2-digit', minute: '2-digit'
+});
+
+function updateClock() {
+  const now = new Date();
+  const display = ankaraClock.format(now);
+  if (clock.textContent === display) return;
+  clock.textContent = display;
+  clock.dateTime = now.toISOString();
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+document.addEventListener('visibilitychange', updateClock);
 
 if (!globalThis.L) {
   notice.textContent = 'Harita yüklenemedi. Bağlantınızı kontrol edip sayfayı yenileyin.';
