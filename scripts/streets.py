@@ -5,7 +5,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 
-box = (39.9294, 32.8516, 39.947, 32.869)
+box = (39.9280, 32.8498, 39.952, 32.877)
 s, w, n, e = box
 query = f'[out:json][timeout:45];way["highway"]({s},{w},{n},{e});(._;>;);out body;'
 allowed = set("footway pedestrian path steps living_street residential service unclassified tertiary tertiary_link secondary secondary_link primary primary_link track road".split())
