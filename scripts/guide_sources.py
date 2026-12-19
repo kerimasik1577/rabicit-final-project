@@ -36,18 +36,13 @@ def pictures(i,rows,n=2):
                 break
             except Exception as e: print('issue',i,str(e)[:90],flush=True)
 
-for i,seq in enumerate([["File:Ankara asv2021-10 img71 Republic Museum.jpg","File:Ankara asv2021-10 img72 Republic Museum.jpg","File:Ankara asv2021-10 img73 Republic Museum.jpg","File:Ankara asv2021-10 img74 Republic Museum.jpg"],["File:Ankara Museum of the Republic Presidential lounge in 2019 3908.jpg","File:Ankara Museum of the Republic Presidential lounge in 2019 3910.jpg","File:Ankara Museum of the Republic Presidential lounge in 2019 3909.jpg","File:Ankara Museum of the Republic Presidential lounge in 2019 3907.jpg","File:Ankara Museum of the Republic Presidential lounge in 2019 3906.jpg"]]):
-    try:pictures('m'+str(i),metadata(titles='|'.join(seq)),3)
+seq=["File:Erimtan.jpg","File:Ankara asv2021-10 img31 Citadel.jpg","File:Kale, Altındağ (2023) 39.jpg","File:Kale, Altındağ (2023) 41.jpg","File:Kale, Altındağ (2023) 42.jpg","File:Kale, Altındağ (2023) 43.jpg","File:Kale, Altındağ (2023) 46.jpg","File:Kale, Altındağ (2023) 47.jpg","File:Kale, Altındağ (2023) 48.jpg","File:Kale, Altındağ.jpg","File:Ankara Aug 2023 13 38 58 001000.jpeg","File:Ankara Aug 2023 13 39 04 215000.jpeg","File:Ankara Aug 2023 13 39 10 365000.jpeg","File:Gate of Ankara Castle (1).jpg","File:Musée Çengelhan Rahmi M. Koç.jpg","File:Ankara Hisar Kapı looking out in 2011 01.jpg","File:Ankara Hisar Kapı in 2011 02.jpg","File:Ankara Kalesi Güney Hisarı.jpg","File:Güney Hisarı, Ankara Kalesi.jpg","File:Ankara asv2021-10 img32 Citadel.jpg"]
+for i in range(0,len(seq),6):
+    try:pictures('set'+str(i),metadata(titles='|'.join(seq[i:i+6])),6)
     except Exception as e:print(e)
-for i,coord in enumerate(['39.93742|32.86338','39.93775|32.86365','39.9371|32.8631']):
-    try:
-        rows=metadata(generator='geosearch',ggsnamespace=6,ggscoord=coord,ggsradius=110,ggslimit=50)
-        Path(f'research/geo{i}.json').write_text(json.dumps(rows,ensure_ascii=False))
-        pictures('geo'+str(i),[r for r in rows if not re.search('interior|44.jpg|45.jpg|Kelime|museum|Müze|Erimtan|Arslan|saat kulesi',r['name'],re.I)],12)
-    except Exception as e:print(i,e)
-for i,q in enumerate(['Çukurhan Ankara','Kale Kapısı Ankara','Ankara Atpazarı','Ankara Rahmi Koç Museum exterior','Ankara museum republic','Ankara Kale Altındağ 2023']):
+for i,q in enumerate(['"Hisar Kapı" Ankara','"Ankara Castle" square','"Ankara" "Çukurhan"','"Ankara" "Cukurhan"','"Kale Meydanı" Ankara']):
     try:
         rows=metadata(generator='search',gsrnamespace=6,gsrsearch=q,gsrlimit=15)
         Path(f'research/find{i}.json').write_text(json.dumps(rows,ensure_ascii=False))
-        pictures('n'+str(i),rows,4)
+        pictures('n'+str(i),rows,5)
     except Exception as e:print(i,e)
