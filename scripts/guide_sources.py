@@ -36,12 +36,18 @@ def pictures(i,rows,n=2):
                 break
             except Exception as e: print('issue',i,str(e)[:90],flush=True)
 
-for i,seq in {"6":["File:Ankara Suluhan general picture in 2004 01.jpg","File:Ankara Suluhan shops in 2005 10.jpg","File:Ankara Suluhan Inside prayer room in 2014 12.jpg"],"8":["File:Ankara Clock Tower (12984453165).jpg","File:Ankara Kalesi Saat Kulesi ve Burçları.png"],"10":["File:Ankara asv2021-10 img71 Republic Museum.jpg","File:Ankara asv2021-10 img72 Republic Museum.jpg","File:Ankara asv2021-10 img73 Republic Museum.jpg"],"11":["File:Ankara Hacı Bayram Mosque Interior in 2011 05.jpg","File:Ankara Hacı Bayram Mosque Interior in 2011 06.jpg","File:Hacı Bayram Mosque - interior 2024.jpg"],"14":["File:Hamamonuevleri.jpg","File:Hamamönü (9663854025).jpg","File:Hamamönü (6477376115).jpg"],"17":["File:Ankara Zafer Anıtı.jpg","File:Ulus Zafer Anıtı3.jpg","File:Ankara asv2021-10 img38 Victory Monument.jpg"]}.items():
-    try:pictures(i,metadata(titles='|'.join(seq)),3)
+for i,seq in enumerate([["File:Ankara asv2021-10 img71 Republic Museum.jpg","File:Ankara asv2021-10 img72 Republic Museum.jpg","File:Ankara asv2021-10 img73 Republic Museum.jpg","File:Ankara asv2021-10 img74 Republic Museum.jpg"],["File:Ankara Museum of the Republic Presidential lounge in 2019 3908.jpg","File:Ankara Museum of the Republic Presidential lounge in 2019 3910.jpg","File:Ankara Museum of the Republic Presidential lounge in 2019 3909.jpg","File:Ankara Museum of the Republic Presidential lounge in 2019 3907.jpg","File:Ankara Museum of the Republic Presidential lounge in 2019 3906.jpg"]]):
+    try:pictures('m'+str(i),metadata(titles='|'.join(seq)),3)
     except Exception as e:print(e)
-for i,q in enumerate(['Taceddin Sultan Mosque Ankara','Taceddin Sultan Camii','Ankara Kale Meydanı','Ankara Kalesi panorama','Ankara castle entrance','Ankara Çengelhan exterior','Ankara Hamamönü Mehmet Akif Ersoy','Ankara saat kulesi Kale','Ankara Çukur Han']):
+for i,coord in enumerate(['39.93742|32.86338','39.93775|32.86365','39.9371|32.8631']):
     try:
-        rows=metadata(generator='search',gsrnamespace=6,gsrsearch=q+' filetype:bitmap',gsrlimit=14)
+        rows=metadata(generator='geosearch',ggsnamespace=6,ggscoord=coord,ggsradius=110,ggslimit=50)
+        Path(f'research/geo{i}.json').write_text(json.dumps(rows,ensure_ascii=False))
+        pictures('geo'+str(i),[r for r in rows if not re.search('interior|44.jpg|45.jpg|Kelime|museum|Müze|Erimtan|Arslan|saat kulesi',r['name'],re.I)],12)
+    except Exception as e:print(i,e)
+for i,q in enumerate(['Çukurhan Ankara','Kale Kapısı Ankara','Ankara Atpazarı','Ankara Rahmi Koç Museum exterior','Ankara museum republic','Ankara Kale Altındağ 2023']):
+    try:
+        rows=metadata(generator='search',gsrnamespace=6,gsrsearch=q,gsrlimit=15)
         Path(f'research/find{i}.json').write_text(json.dumps(rows,ensure_ascii=False))
-        pictures('f'+str(i),rows,4)
+        pictures('n'+str(i),rows,4)
     except Exception as e:print(i,e)
