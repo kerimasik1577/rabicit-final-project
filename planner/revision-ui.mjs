@@ -1,6 +1,6 @@
-import { revision, catalog, progress, checkpoint, restore, limit } from './replan.mjs';
-import { formatDistance } from './plan.mjs?v=rev1';
-import { distanceBetween } from '../radar/places.mjs';
+import { revision, catalog, progress, checkpoint, restore, limit } from './replan.mjs?v=guide';
+import { formatDistance } from './plan.mjs?v=guide';
+import { distanceBetween } from '../radar/places.mjs?v=guide';
 
 const $=id=>document.getElementById(id);
 const names=keys=>keys.map(k=>catalog[k].name).join(', ');

@@ -1,15 +1,15 @@
-import { progress } from '../planner/replan.mjs';
-import { installRevision, recoverTrip } from '../planner/revision-ui.mjs';
+import { progress } from '../planner/replan.mjs?v=guide';
+import { installRevision, recoverTrip } from '../planner/revision-ui.mjs?v=guide';
 import { openQuiz } from '../culture/passport.mjs';
 import { forPlace, walkKeys } from '../culture/bank.mjs';
-import { buildPlan, readFix } from '../planner/plan.mjs?v=rev1';
-import { drawTrip, makeTrack, freeTrack, showPanel } from '../planner/trip.mjs?v=rev1';
-import { walkRoute } from './route.mjs';
-import { createPlaceService, crowdEstimate, distanceBetween, nearbyPlaces } from './places.mjs';
-import { createRadarMap } from './map.mjs?v=rev1';
-import { createSimulation } from './simulation.mjs?v=rev1';
-import { createWalkingDirections } from './directions.mjs?v=2';
-import { museumVisitStatus } from './museum-hours.mjs';
+import { buildPlan, readFix, sites } from '../planner/plan.mjs?v=guide';
+import { drawTrip, makeTrack, freeTrack, showPanel } from '../planner/trip.mjs?v=guide';
+import { walkRoute } from './route.mjs?v=guide';
+import { createPlaceService, crowdEstimate, distanceBetween, nearbyPlaces } from './places.mjs?v=guide';
+import { createRadarMap } from './map.mjs?v=guide';
+import { createSimulation } from './simulation.mjs?v=guide';
+import { createWalkingDirections } from './directions.mjs?v=guide';
+import { museumVisitStatus } from './museum-hours.mjs?v=guide';
 import { createVisitDetails, updateCrowdBadge } from './visit-details.mjs';
 
 const byId = id => document.getElementById(id);
@@ -138,7 +138,13 @@ function renderList(places) {
 function render() {
   const result = service.read(position);
   const now = new Date();
-  const nearby = nearbyPlaces(result.places, position)
+  // Keep guide stops available even when Overpass returns an incomplete catalogue.
+  const extra=result.places.filter(place=>{
+    if (place.id.startsWith('local/')) return false;
+    const stop=forPlace(place);
+    return !stop || distanceBetween(sites[stop.key],place)>150;
+  });
+  const nearby = nearbyPlaces([...Object.values(sites), ...extra], position)
     .map(place => {
       const visit = museumVisitStatus(place, now);
       const crowd = !visit || visit.state === 'open' ? crowdEstimate(place, now) : null;

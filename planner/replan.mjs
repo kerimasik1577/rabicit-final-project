@@ -1,22 +1,13 @@
-import { sites, streetLegs, assemble, minutesFor, stays, validFix } from './plan.mjs?v=rev1';
-import { modelHour, snap, points } from './network.mjs';
-import { altindagPlaces } from '../radar/route.mjs';
-import { stops as passport } from '../culture/bank.mjs';
-import { distanceBetween, crowdEstimate } from '../radar/places.mjs';
-import { museumVisitStatus } from '../radar/museum-hours.mjs';
+import { sites, streetLegs, assemble, minutesFor, stays, validFix } from './plan.mjs?v=guide';
+import { modelHour, snap, points } from './network.mjs?v=guide';
+import { distanceBetween, crowdEstimate } from '../radar/places.mjs?v=guide';
+import { museumVisitStatus } from '../radar/museum-hours.mjs?v=guide';
 
-// Only add local, quiz-enabled landmarks with a reliable connection to the network.
-export const catalog = {...sites};
-for (const place of altindagPlaces) {
-  const item = passport.find(s=>s.id===place.id);
-  if (item && !catalog[item.key] && snap(place).distance<=50) {
-    catalog[item.key]={...place,key:item.key,name:item.name};
-  }
-}
+export const catalog=sites;
 const known = k => typeof k==='string' && Object.hasOwn(catalog,k);
 const unique = keys => new Set(keys).size===keys.length;
 const keysOf = plan => plan.stops.map(s=>s.key);
-export const limit = 240;
+export const limit = 600;
 
 export function progress(plan, step, metres, started, gpsMinutes=null) {
   const done=plan.stops.slice(0,step);

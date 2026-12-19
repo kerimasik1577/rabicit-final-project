@@ -2,6 +2,43 @@
 
 [GitHub Pages](https://kerimasik1577.github.io/rabicit-final-project/)
 
+## [Fotoğraflı durak rehberi](https://kerimasik1577.github.io/rabicit-final-project/#duraklar)
+
+18 duraktan birini adına veya türüne göre ara. Karttan ya da gezi sırasındaki
+addan mekân sayfasını aç. Örneğin [Kale Meydanı](duraklar/gate.html)
+ile [Ankara Kalesi](duraklar/kale.html) ayrı ziyaret noktalarıdır.
+Detay sayfasındaki **Rotamda sabitle** seçimi planlayıcıya taşır.
+Radar, devam eden yürüyüşü korumak için rehberi yeni sekmede açar.
+Mevcut sabit durak değişebilir. Kale daima son ziyarettir.
+
+**Tam turu planla** ile 6, 8 veya 10 saatlik bir bütçe seç.
+[Örnek tam tur](https://kerimasik1577.github.io/rabicit-final-project/?theme=all&minutes=480&stay=15&hour=15#plan)
+tüm durakları birer kez içerir. Önce en yakın komşu sırası oluşturulur.
+Sonra her ters çevrilen alt yolun yönlü maliyeti tekrar ölçülerek sıra
+iyileştirilir. Bu sezgisel yöntem küresel en kısa yol garantisi vermez.
+Gezi süresi yetmezse uygulama gerekli toplamı gösterir. Tam turda da
+**Rotamı yeniden planla** ile kalan süreye sığacak ziyaretler seçilebilir.
+Plan, dışarıdan görme ve kısa inceleme için de kullanılabilir. Kapalı
+mekânlara giriş taahhüdü yoktur. Cumhuriyet Müzesi geçici kapanış
+nedeniyle yalnızca dış cephe durağı olarak gösterilir.
+
+- [İçerikler ve kaynaklar](guide/content.mjs) her mekânın tarihçesini,
+  gözlem sorusunu, önerilen süreyi ve ziyaret bilgisini içerir. Süreler
+  editoryal öneridir. Rota, planlayıcıdaki durak başı süreyle hesaplanır.
+- [35 fotoğrafın tam kaynak ve lisans dökümü](guide/photos.json) eser adı,
+  fotoğrafçı ve lisans bağlantısını içerir. Wikimedia Commons fotoğrafları
+  boyutlandırılıp WebP biçimine dönüştürülmüştür. Her dosya kendi kaynak
+  lisansı ile sunulur. Kartlardaki fotoğrafların künyeleri bağlantılı
+  mekân sayfalarında da yer alır. Quizlerdeki çizimler ayrı tutulur.
+- [Kaynak sayfalardan](scripts/build-guide.mjs) statik HTML üretmek için
+  proje kökünde `node scripts/build-guide.mjs` komutunu çalıştırın.
+  Güncelliği `node scripts/build-guide.mjs --check` ile denetleyin.
+- Tam tur ve yakın çevre önerileri aynı 18 noktalı kataloğu kullanır.
+  Konumlar OSM yapıları, geçitler ve yakın yaya yollarından alınan
+  yaklaşık noktalardır. Ulucanlar için müze önündeki yaya yaklaşımı
+  kullanılır. Antik Hamam ziyaretçi girişi Çankırı Caddesi tarafındadır.
+  Girişler ve erişilebilirlik sahada doğrulanmamıştır.
+
 ## Gezi planla
 
 Ana ekran `index.html` süre, başlangıç, ilgi alanı, ulaşım, yürüyüş tercihi ve her duraktaki
@@ -32,7 +69,7 @@ alternatifleri gösterir. Yürüyüş sırasında açarsan simülasyon durur.
 
 - Simülasyonda gidilen yol 76 m/dk üzerinden hesaplanır. Varılan durakların
   planlanan ziyaret süreleri ve başlamış aktarma düşülür. Uzayan ziyaretleri
-  gecikme düğmeleriyle bildir veya kalan süreyi doğrudan gir (0–240 dk).
+  gecikme düğmeleriyle bildir veya kalan süreyi doğrudan gir (0–600 dk).
   Örnekte ilk durak Kelime Müzesi’nden sonra 61 dk kalır. 20 dk gecikmede
   Erimtan ve Kale 38 dk sürer. Arslanhane’yi sabitlersen en az 44 dk gerekir.
 - GPS takibinde geçen gerçek süre kullanılır. Ziyaret ettiğin yerleri kendin
@@ -80,7 +117,7 @@ ve [hamam örenyeri](https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=ROM02).
 ### Sokak ağı ve ısı haritası
 
 Yaya ağı 19 Aralık 2026 tarihinde [OpenStreetMap](https://www.openstreetmap.org/copyright)
-verisinden çıkarıldı. 4.949 düğüm ve 5.362 sokak kesimi içerir. Bu türetilmiş veri tabanı
+verisinden çıkarıldı. 8.027 düğüm ve 8.785 sokak kesimi içerir. Bu türetilmiş veri tabanı
 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) kapsamında sunulur.
 [Veri dosyası](planner/streets.mjs) ve [üretim betiği](scripts/streets.py) herkese açıktır.
 Ağı güncellemek için proje kökünde Python 3 ile `python3 scripts/streets.py` çalıştırın.
@@ -122,7 +159,7 @@ Kapak illüstrasyonu proje için yapay zekâyla oluşturulmuştur.
 ### Kontroller
 
 Node.js 20 veya üzeriyle proje kökünde `node --test tests/*.test.mjs` çalıştırın.
-Testler 2.880 tercih birleşimini, süre ve durak sınırlarını, parametre doğrulamasını,
+Testler 12.960 kısa gezi tercihini ve 90 tam tur birleşimini, süre ve durak sınırlarını, parametre doğrulamasını,
 duraklarda beklemeyi ve serbest simülasyonu kontrol eder.
 
 ## Serbest radar
@@ -168,7 +205,7 @@ Müze kartları ve harita bilgi kutuları varsa bugünkü ziyaret saatini, gişe
 kapanışını ve açık/kapalı durumunu Ankara saatine göre gösterir. Açık müzeler
 filtresi, şu anda ziyaretçi kabul ettiği doğrulanabilen müzeleri listeler.
 
-`radar/museum-hours.mjs` yedi müzenin ziyaret programını ve kaynaklarını
+`radar/museum-hours.mjs` sekiz müzenin ziyaret programını ve kaynaklarını
 içerir. Geçici kapanışlar işlenir. Yılı belirtilmeyen kapanış duyuruları
 teyit gerektirir. Saat verisi bulunmayan müzelerde açık/kapalı tahmini
 gösterilmez. Saatler 13 Aralık 2026’da kontrol edildi. Türk resmî takvimi

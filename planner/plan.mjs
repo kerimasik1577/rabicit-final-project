@@ -1,5 +1,5 @@
-import { snap, streetPath, modelHour, validHour, ankaraHour } from './network.mjs';
-import { altindagPlaces, walkRoute } from '../radar/route.mjs';
+import { snap, streetPath, modelHour, validHour, ankaraHour } from './network.mjs?v=guide';
+import { altindagPlaces, walkRoute } from '../radar/route.mjs?v=guide';
 
 const local = id => altindagPlaces.find(p => p.id === 'local/' + id);
 const at = (key, name, lat, lng, desc, type, number) => ({
@@ -7,6 +7,8 @@ const at = (key, name, lat, lng, desc, type, number) => ({
   category: number ? local(number).category : type === 'Müze' ? 'museum' : 'attraction'
 });
 
+const landmark=(key,name,number,desc,type='Müze')=>
+  at(key,name,local(number).lat,local(number).lng,desc,type,number);
 export const sites = {
   kale: at('kale', 'Ankara Kalesi', local(10).lat, local(10).lng,
     'İç Kale’ye doğru yürürken surlardaki farklı taşları ve şehre açılan manzarayı keşfet.', 'Kale', 10),
@@ -16,20 +18,45 @@ export const sites = {
     'Ahşap sütunlara ve mihraptaki desenlere yakından bak.', 'Mimari', 11),
   erimtan: at('erimtan', 'Erimtan Arkeoloji ve Sanat Müzesi', 39.93777, 32.86302,
     'Kale Meydanı’ndaki taş yapılarda arkeoloji ve sanatı bir arada gör.', 'Müze', 9),
-  anadolu: at('anadolu', 'Anadolu Medeniyetleri Müzesi', 39.93795, 32.86176,
+  anadolu: at('anadolu', 'Anadolu Medeniyetleri Müzesi', 39.938284, 32.861888,
     'Tarihi bedestende Anadolu’nun farklı dönemlerinden eserleri incele.', 'Müze', 7),
   cengel: at('cengel', 'Çengelhan Rahmi M. Koç Müzesi', 39.93707, 32.86343,
     'Han avlusu çevresinde ulaşım ve sanayi tarihine yolculuk yap.', 'Müze', 8),
   sulu: at('sulu', 'Suluhan', local(3).lat, local(3).lng,
     'Ulus’taki çarşıdan geçerek tarihi hanın avlularını gez.', 'Han', 3),
   cukur: at('cukur', 'Çukurhan', 39.93742, 32.86338,
-    'Kale Meydanı yakınında tarihi hanın dış cephesini ve çevresini incele.', 'Han')
+    'Kale Meydanı yakınında tarihi hanın dış cephesini ve çevresini incele.', 'Han'),
+  gate: at('gate','Kale Meydanı',39.937739,32.863656,
+    'Saat kulesini bul, Hisar Kapısı’ndan içeri doğru uzanan sokakları izle.', 'Meydan'),
+  meclis: landmark('meclis','Kurtuluş Savaşı Müzesi (I. TBMM)',1,
+    'İlk Meclisin taş binasında Millî Mücadele yıllarının izini sür.'),
+  cumhuriyet: landmark('cumhuriyet','Cumhuriyet Müzesi (II. TBMM)',2,
+    'İkinci Meclisin kemerli cephesini Cumhuriyet Caddesi’nden incele.'),
+  bayram: landmark('bayram','Hacı Bayram-ı Veli Camii ve Türbesi',4,
+    'Tuğla duvarların çevresinden geçip cami ile tapınağın komşuluğunu keşfet.','Mimari'),
+  augustus: landmark('augustus','Augustus Tapınağı',5,
+    'Taş duvarlardaki yazı satırlarını ve anıtsal girişin izlerini ara.','Arkeoloji'),
+  hamam: landmark('hamam','Ulus · Antik Hamam',6,
+    'Açık hava örenyerinde döşeme altından geçen ısıtma düzenini keşfet.','Arkeoloji'),
+  hamamonu: landmark('hamamonu','Hamamönü Tarihi Konakları',12,
+    'Ahşap cumbaların gölgelediği sokaklarda Ankara evlerine yakından bak.','Sokak'),
+  tacettin: landmark('tacettin','Tacettin Dergâhı',13,
+    'Mehmet Âkif’in İstiklâl Marşı’nı yazdığı evin çevresinde kısa bir edebiyat molası ver.','Mimari'),
+  ulucanlar: landmark('ulucanlar','Ulucanlar Cezaevi Müzesi',14,
+    'Eski koğuşlar ve avlular boyunca yakın tarihten insan hikâyelerine kulak ver.'),
+  ulus: at('ulus','Ulus Meydanı ve Anafartalar',39.941766,32.854778,
+    'Zafer Anıtı’nın çevresinden Anafartalar’a açılan kent dokusunu keşfet.','Meydan')
 };
 export const origins = {
   ulus: { ...walkRoute[0], name: 'Ulus Meydanı', key: 'ulus' },
   gate: { name: 'Kale Meydanı', key: 'gate', lat: 39.93773, lng: 32.86355 }
 };
+const group=(title,...priority)=>({title,priority,order:priority});
 export const themes = {
+  ulus: group('Ulus ve Cumhuriyet','ulus','meclis','cumhuriyet','sulu','gate'),
+  heritage: group('Antik kent ve inanç','bayram','augustus','hamam','arslan','gate'),
+  east: group('Hamamönü ve Ulucanlar','hamamonu','tacettin','ulucanlar','arslan','gate'),
+  all: group('18 durak · Tam tur', ...Object.keys(sites).filter(k=>k!=='kale')),
   kale: { title: 'Kale çevresi', priority: ['kelime','arslan','erimtan','anadolu','cengel'], order: ['sulu','anadolu','kelime','cengel','arslan','cukur','erimtan'] },
   museum: { title: 'Müzeler', priority: ['anadolu','cengel','erimtan','kelime'], order: ['sulu','anadolu','kelime','erimtan','cengel','cukur','arslan'] },
   han: { title: 'Tarihi hanlar', priority: ['sulu','cukur','cengel','arslan','kelime'], order: ['sulu','anadolu','kelime','erimtan','cukur','cengel','arslan'] }
@@ -37,13 +64,15 @@ export const themes = {
 export const modes = { walk: 'Yürüyüş', bus: 'Otobüs + yürüyüş', car: 'Araç + yürüyüş' };
 export const defaults = Object.freeze({ hour:ankaraHour(), start:'ulus', minutes:90, stay:15, theme:'kale', mode:'walk', path:'short', keep:'' });
 export const durations = [30,60,90,120];
+export const tourDurations = [360,480,600];
 export const stays = [10,15,20];
 const valid = (v, list, fallback) => list.includes(v) ? v : fallback;
 export function normalize(input = {}) {
   const start = valid(input.start, ['ulus','gate','gps'], defaults.start);
   return {
     start, hour:validHour(input.hour),
-    minutes: valid(Number(input.minutes), durations, defaults.minutes),
+    minutes: input.theme==='all' ? valid(Number(input.minutes),tourDurations,480)
+      : valid(Number(input.minutes), durations, defaults.minutes),
     stay: valid(Number(input.stay), stays, defaults.stay),
     theme: valid(input.theme, Object.keys(themes), defaults.theme),
     mode: start === 'ulus' ? valid(input.mode, Object.keys(modes), defaults.mode) : 'walk',
@@ -91,11 +120,23 @@ export function buildPlan(input, fix, via='') {
   }
   modelHour(hour);
   const {priority,order}=themes[theme];
-  const pool=order.filter(k=>priority.includes(k)||k===keep);
+  const pool=order.filter(k=>priority.includes(k));
+  if (keep && !pool.includes(keep)) pool.push(keep);
   const pinned=via.split(',').filter(Boolean);
   const fixed=pinned.at(-1)==='kale' && new Set(pinned).size===pinned.length &&
     pinned.slice(0,-1).every(k=>pool.includes(k)) && (!keep||pinned.includes(keep));
   const leg=streetLegs();
+  if (theme==='all') {
+    // Never enumerate 17! orders. Start from a nearest-neighbour walk and
+    // reverse subpaths only when the complete directed walk improves.
+    const quiet=path==='quiet';
+    const keys=fixed && pinned.length===18 ? pinned : tourOrder(begin,pool,leg,quiet);
+    if (!keys) return {error:'Tam tur için yaya ağına bağlanılamadı.'};
+    const legs=keys.map((k,i)=>leg(i?sites[keys[i-1]]:begin,sites[k],quiet));
+    if (!legs.every(Boolean)) return {error:'Tüm duraklar birbirine bağlanamadı.'};
+    const tour=assemble(options,origin,transfer,keys,legs,leg,sites);
+    return tour.left<0 ? {minimum:tour.total,error:'Tam tur için '+tour.total+' dk gerekiyor. Gezi süresini artır veya ziyaretleri kısalt.'} : tour;
+  }
   let best, minimum=Infinity;
   // Explore feasible orders. The final visit is always the castle.
   function visit(last,keys,legs,metres,cost,score) {
@@ -131,12 +172,46 @@ export function buildPlan(input, fix, via='') {
   return assemble(options, origin, transfer, best.keys, best.legs, leg, sites);
 }
 
+function tourOrder(begin,pool,leg,quiet) {
+  const remaining=new Set(pool);
+  const keys=[];
+  let prev=begin;
+  while (remaining.size) {
+    let best, cost=Infinity;
+    for (const k of remaining) {
+      const part=leg(prev,sites[k],quiet);
+      if (part && part.cost<cost) {best=k;cost=part.cost;}
+    }
+    if (!best) return null;
+    keys.push(best);
+    remaining.delete(best);
+    prev=sites[best];
+  }
+  keys.push('kale');
+  const score=seq=>seq.reduce((sum,k,i)=>sum+(leg(i?sites[seq[i-1]]:begin,sites[k],quiet)?.cost??Infinity),0);
+  let value=score(keys);
+  for(let pass=0;pass<keys.length;pass++) {
+    let improved=false;
+    for(let a=0;a<keys.length-2;a++) for(let b=a+1;b<keys.length-1;b++) {
+      const reversed=keys.slice(a,b+1).reverse();
+      const next=score([...keys.slice(0,a),...reversed,...keys.slice(b+1)]);
+      if (next<value-0.01) {
+        keys.splice(a,reversed.length,...reversed);
+        value=next;
+        improved=true;
+      }
+    }
+    if(!improved) break;
+  }
+  return keys;
+}
+
 export function streetLegs() {
   const cache=new Map();
   return function leg(a,b,quiet) {
-    const key=a.key+'-'+b.key+'-'+quiet;
+    const first=access(a).id, last=access(b).id;
+    const key=first+'-'+last+'-'+quiet;
     if (!cache.has(key)) {
-      const first=access(a).id, last=access(b).id;
       const fast=streetPath(first,last);
       const alt=quiet && fast ? streetPath(first,last,true) : null;
       const better=alt && alt.metres && alt.weighted/alt.metres<fast.weighted/fast.metres;

@@ -1,4 +1,4 @@
-import { formatDistance, buildPlan, defaults, durations, modes, normalize, origins, planQuery, readFix, sites, stays, themes, validFix } from './plan.mjs?v=2';
+import { formatDistance, buildPlan, defaults, durations, tourDurations, modes, normalize, origins, planQuery, readFix, sites, stays, themes, validFix } from './plan.mjs?v=guide';
 import { icon } from './icons.mjs';
 
 const $ = id => document.getElementById(id);
@@ -14,7 +14,12 @@ function choices(name, options) {
     (symbol ? icon(symbol) : '') + title + '</span></label>').join('');
 }
 for (let h=0;h<24;h++) $('hour').add(new Option(String(h).padStart(2,'0')+':00 · Ankara',String(h)));
-choices('minutes', durations.map(n => [n, n + ' dk']));
+function timeChoices(theme) {
+  const full=theme==='all';
+  choices('minutes',(full?tourDurations:durations).map(n=>[n,full?n/60+' saat':n+' dk']));
+  form.elements.minutes.value=full?'480':'90';
+}
+timeChoices(defaults.theme);
 choices('stay', stays.map(n => [n, n + ' dk']));
 choices('mode', Object.entries(modes).map(([id,title]) => [id,title,id]));
 choices('path', [['short','En kısa','short'],['quiet','Daha sakin','quiet']]);
@@ -49,6 +54,7 @@ function load(input) {
   requestId++;
   pending = false;
   keep = values.keep;
+  timeChoices(values.theme);
   for (const [name, value] of Object.entries(values)) {
     if (name !== 'keep') form.elements.namedItem(name).value = String(value);
   }
@@ -58,6 +64,10 @@ function load(input) {
 function render() {
   const config = normalize({ ...Object.fromEntries(new FormData(form)), keep });
   const { start, mode, path, minutes } = config;
+  $('tour-note').hidden=config.theme!=='all';
+  for (const link of document.querySelectorAll('[data-guide]')) {
+    link.href='./duraklar/'+link.dataset.guide+'.html?'+planQuery(config);
+  }
   form.elements.mode.value = mode;
   for (const input of form.elements.mode) input.disabled = start !== 'ulus' && input.value !== 'walk';
   const info = start !== 'ulus' ? 'Otobüs ve araç örnekleri için Ulus Meydanı’nı seç.' :
@@ -85,6 +95,7 @@ function render() {
   $('bookmark').setAttribute('aria-label',$('bookmark').title);
   $('create').disabled = $('bookmark').disabled = Boolean(plan.error) || pending;
   $('itinerary').replaceChildren();
+  $('itinerary').scrollTop=0;
   $('breakdown').hidden = !!plan.error;
   if (plan.error) {
     $('summary').innerHTML = '<p class="error"></p>';
@@ -94,14 +105,20 @@ function render() {
   const { origin, transfer, stops, travel, visits, total, left } = plan;
   $('summary').innerHTML = '<div class="stats"><b>' + stops.length + ' durak</b><span>' + total + ' / ' + minutes +
     ' dk</span><small>' + (left ? left + ' dk kaldı' : 'Tam zamanında') + '</small></div>';
-  function row(index, label, duration) {
+  function row(index, label, duration, key) {
     const line = document.createElement('li');
     line.innerHTML = '<span class="num" aria-hidden="true">' + index + '</span><span>' + label + '</span><small>' + duration + '</small>';
+    if (key) {
+      const detail=document.createElement('a');
+      detail.href='./duraklar/'+key+'.html?'+planQuery(config);
+      detail.textContent=key==='cumhuriyet'?label+' · Dış cephe (geçici kapalı)':label;
+      line.children[1].replaceChildren(detail);
+    }
     $('itinerary').append(line);
   }
   row('', origin.name, 'Başlangıç');
   if (transfer) row(icon(mode), transfer.label, transfer.minutes + ' dk');
-  stops.forEach((s,i) => row(i+1,s.name, s.stay + ' dk'));
+  stops.forEach((s,i) => row(i+1,s.name, s.stay + ' dk',s.key));
   $('breakdown').innerHTML = '<div class="progress"><b style="width:' + 100*travel/minutes + '%"></b><b style="width:' +
     100*visits/minutes + '%"></b></div><span><strong>' + travel + ' dk</strong> ulaşım</span><span><strong>' + visits +
     ' dk</strong> ziyaret</span><small>' + formatDistance(plan.metres) + ' yürüyüş · Yoğunluk ' + plan.density + '/100 (simülasyon)' + '</small>';
@@ -130,6 +147,7 @@ function locate() {
 }
 $('locate').onclick = locate;
 form.addEventListener('change', e => {
+  if (e.target.name === 'theme' && (e.target.value==='all' || !durations.includes(Number(form.elements.minutes.value)))) timeChoices(e.target.value);
   if (e.target.name === 'start') {
     if (e.target.value === 'gps') return locate();
     requestId++;
@@ -163,10 +181,33 @@ function pin(key) {
   }
 }
 $('pinned').onclick = () => pin(keep);
+$('tour').onclick=()=>{
+  $('theme').value='all';
+  timeChoices('all');
+  render();
+  form.scrollIntoView({block:'start'});
+};
+for(const type of new Set(Object.values(sites).map(s=>s.type))) $('guide-type').add(new Option(type,type));
+function filterCatalog() {
+  const clean=text=>text.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ı','i');
+  const search=clean($('guide-search').value.trim());
+  const type=$('guide-type').value;
+  let count=0;
+  for(const card of $('catalog').children) {
+    const site=sites[card.dataset.site];
+    card.hidden=!!(type && type!==site.type) || !clean(site.name+' '+site.desc).includes(search);
+    if(!card.hidden) count++;
+  }
+  $('guide-count').textContent=count ? count+' durak':'Sonuç yok. Aramayı veya türü değiştir.';
+}
+$('guide-search').oninput=filterCatalog;
+$('guide-type').onchange=filterCatalog;
 for (const s of Object.values(sites)) {
   const card = document.createElement('article');
-  card.innerHTML = '<span class="place-type">' + icon(s.type === 'Müze' ? 'museum' : 'castle') + s.type +
-    '</span><h3>' + s.name + '</h3><p>' + s.desc + '</p>';
+  card.dataset.site=s.key;
+  card.innerHTML = '<a class="guide-entry" data-guide="'+s.key+'"><img src="./guide/photos/'+s.key+'.webp" alt="" loading="lazy" width="480" height="320"><span class="place-type">' + icon(s.type === 'Müze' ? 'museum' : 'castle') + s.type +
+    '</span><h3>' + s.name + '</h3><span class="guide-link">Detayları gör →</span></a><p>' + s.desc + '</p>';
+  if (s.key==='cumhuriyet') card.querySelector('.place-type').append(' · Geçici kapalı');
   if (s.key === 'kale') card.innerHTML += '<span class="fixed">Son durak</span>';
   else {
     const btn = document.createElement('button');
@@ -181,8 +222,13 @@ for (const s of Object.values(sites)) {
   quiz.textContent = 'Görsel quiz →';
   quiz.setAttribute('aria-label', s.name + ' görsel quizi');
   card.append(quiz);
+  const actions=document.createElement('div');
+  actions.className='guide-actions';
+  actions.append(card.querySelector('[data-keep],.fixed'),quiz);
+  card.append(actions);
   $('catalog').append(card);
 }
+filterCatalog();
 $('bookmark').onclick = () => {
   const entries = saved();
   const index = match(entries);

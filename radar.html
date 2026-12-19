@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./planner/radar.css?v=2">
   <link rel="stylesheet" href="./culture/passport.css">
   <link rel="stylesheet" href="./planner/replan.css">
+  <link rel="stylesheet" href="./guide/catalog.css">
 </head>
 <body>
   <header class="site-header">
@@ -149,7 +150,7 @@
           <div></div>
         </details>
         <div class="rv-fields">
-          <label>Kalan süre (dk)<input type="number" inputmode="numeric" min="0" max="240" step="1" id="rv-time"></label>
+          <label>Kalan süre (dk)<input type="number" inputmode="numeric" min="0" max="600" step="1" id="rv-time"></label>
           <label>Durak başına<select id="rv-stay"><option value="10">10 dk</option><option value="15">15 dk</option><option value="20">20 dk</option></select></label>
           <label>Korunacak durak<select id="rv-keep"></select></label>
           <label>Yol tercihi<select id="rv-path"><option value="short">En kısa</option><option value="quiet">Daha sakin</option></select></label>
@@ -176,7 +177,7 @@
     </div>
   </dialog>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script type="module" src="./radar/app.mjs?v=rev1"></script>
+  <script type="module" src="./radar/app.mjs?v=guide"></script>
   <script type="module" src="./culture/passport.mjs"></script>
 </body>
 </html>

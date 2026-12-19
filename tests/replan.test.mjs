@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildPlan, origins, sites } from '../planner/plan.mjs';
-import { progress, revision, restore, checkpoint, catalog } from '../planner/replan.mjs';
-import { streetPath, snap } from '../planner/network.mjs';
-import { makeTrack } from '../planner/trip.mjs';
-import { createSimulation } from '../radar/simulation.mjs';
-import { distanceBetween } from '../radar/places.mjs';
+import { buildPlan, origins, sites } from '../planner/plan.mjs?v=guide';
+import { progress, revision, restore, checkpoint, catalog } from '../planner/replan.mjs?v=guide';
+import { streetPath, snap } from '../planner/network.mjs?v=guide';
+import { makeTrack } from '../planner/trip.mjs?v=guide';
+import { createSimulation } from '../radar/simulation.mjs?v=guide';
+import { distanceBetween } from '../radar/places.mjs?v=guide';
 import { byKey } from '../culture/bank.mjs';
 
 const noon=Date.parse('2026-12-19T12:00:00+03:00');
