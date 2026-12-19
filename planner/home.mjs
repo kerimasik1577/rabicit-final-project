@@ -175,6 +175,12 @@ for (const s of Object.values(sites)) {
     btn.onclick = () => pin(s.key);
     card.append(btn);
   }
+  const quiz = document.createElement('button');
+  quiz.type = 'button';
+  quiz.dataset.quiz = s.key;
+  quiz.textContent = 'Görsel quiz →';
+  quiz.setAttribute('aria-label', s.name + ' görsel quizi');
+  card.append(quiz);
   $('catalog').append(card);
 }
 $('bookmark').onclick = () => {
