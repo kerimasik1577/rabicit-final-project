@@ -6,7 +6,7 @@
 
 Ana ekran `index.html` süre, başlangıç, ilgi alanı, ulaşım, yürüyüş tercihi ve her duraktaki
 ziyaret süresine göre düzenlenebilir bir gezi oluşturur. Varsayılan Ulus yürüyüşü
-Kelime Müzesi, Arslanhane Camii, Erimtan ve Ankara Kalesi’ni 90 dakikaya sığdırır.
+Kelime Müzesi, Erimtan, Arslanhane Camii ve Ankara Kalesi’ni 90 dakikaya sığdırır.
 Örnekte 28 dakika yol ve 60 dakika ziyaret öngörülür. Her gezi kalede biter.
 Duraklar bölümünden ek bir yer sabitlenebilir. Seçimler süreye sığmazsa
 gereken en kısa süre gösterilir.
@@ -22,18 +22,36 @@ gereken en kısa süre gösterilir.
   kaydedilen tercihlere eklenmez. Sekmede sessionStorage kullanılır.
   Harita, yakındaki noktalar ve yaya tarifi için aşağıdaki dış servisler kullanılır.
 
-### Modelin sınırları
+### Sokak ağı ve ısı haritası
 
-`planner/plan.mjs` temaya göre sıralı durak kümelerini karşılaştırır.
-Kale ve sabit durak korunur. Süreye sığan en çok durağı, eşitlikte tema
-önceliklerini seçer. Yürüyüş süresi kuş uçuşu mesafeden 76 m/dk hızla,
-kısa seçenekte 1,20 ve sakin senaryoda 1,47 yol katsayısıyla tahmin edilir.
-Doğrudan Ulus–Kale örneği proje tanıtımındaki 13 ve 19 dakikayı kullanır.
-Haritadaki kesikli çizgi şematik bir simülasyondur. Sakin seçeneği anlık
-yaya sayımı ya da en sakin sokağın doğrulanmış hesabını yapmaz.
-Otobüs ve otomobil için Ulus’tan örnek 7 dakikalık aktarım varsayılır.
-Gerçek sefer, trafik, park, bekleme, müze saatleri ve dönüş yolculuğu süreye
-katılmaz. GPS ile **Buraya yürü** ayrı bir yaya tarifi ister.
+Yaya ağı 19 Aralık 2026 tarihinde [OpenStreetMap](https://www.openstreetmap.org/copyright)
+verisinden çıkarıldı. 4.949 düğüm ve 5.362 sokak kesimi içerir. Bu türetilmiş veri tabanı
+[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) kapsamında sunulur.
+[Veri dosyası](planner/streets.mjs) ve [üretim betiği](scripts/streets.py) herkese açıktır.
+Ağı güncellemek için proje kökünde Python 3 ile `python3 scripts/streets.py` çalıştırın.
+Çıktıyı `export default ` önekiyle `planner/streets.mjs` olarak kaydedin ve testleri çalıştırın.
+Actions altında **Build Ankara pedestrian network** aynı JSON dosyasını üretebilir.
+
+1. `planner/network.mjs` ortak OSM düğümlerinden bağlantı kurar. Yaya erişim
+   kısıtlarını, bazı engelleri ve yayaya özel tek yönleri dikkate alır.
+   Başlangıç ve duraklar ana ağın en yakın düğümüne bağlanır. GPS başlangıcı
+   bu ağdan 100 metreden uzaksa planlayıcı yeni başlangıç ister.
+2. Dijkstra kısa rotada kesim uzunluğunu, sakin rotada uzunluğu
+   `1 + 1,6 × (yoğunluk / 100)²` ile çarparak elde edilen maliyeti en aza indirir.
+   Puan, kesim yoğunluklarının mesafeyle ağırlıklı ortalamasıdır. Yoğunluk
+   puanını düşürmeyen alternatiflerde kısa güzergâh kullanılır.
+3. `planner/plan.mjs` temaya uygun ziyaret sıralarını karşılaştırır. Son durak
+   Kale’dir. Sabitlenmiş durak korunur. Önce süreye sığan durak sayısı,
+   ardından tema önceliği, ardından yol maliyeti değerlendirilir. Haritadaki
+   iki seçenek aynı durak sırasına aittir. Süre aşımı ayrıca gösterilir.
+   Yürüyüş süresi toplam sokak uzunluğunun 76 m/dk hıza bölünmesiyle tahmin edilir.
+4. Isı haritası seçilen Ankara saatine, yol sınıfına ve dokuz odak çevresindeki
+   örnek yoğunluğa dayanır. Güncel yaya sayımı yoktur. Yeşil düşük, kırmızı yüksek
+   tahmindir. Mekânların doluluk etiketleri ayrı bir tahmin kullanır.
+5. Kapalı geçitler, eğim, kaldırım durumu ve bina girişleri eksik olabilir.
+   Otobüs ve otomobil için Ulus’tan 7 dakikalık örnek aktarım kullanılır.
+   Harita aktarma sonrasındaki yürüyüşü gösterir. Trafik, park, bekleme,
+   müze saatleri ve dönüş süresi hesaba dahil edilmez.
 
 Örnek güzergâhlar Grup 05 proje tanıtımından ve mevcut Altındağ kataloğundan
 uyarlanmıştır. Ek konumlar © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright)
@@ -109,7 +127,9 @@ kullanıldı.
 yakında uygun bir durak yoksa Ulus Meydanı seçilir. Bir mekân kartındaki
 **Buraya yürü** düğmesi doğrudan o hedef için konum alır.
 
-Başlangıç ve hedef koordinatları FOSSGIS’in OpenStreetMap tabanlı OSRM
+Konum yaya ağından en çok 45 m, hedef en çok 50 m uzaktaysa ve aralarında
+bağlantı varsa önce yerel ağda yol hesaplanır. Aksi durumda başlangıç
+ve hedef koordinatları FOSSGIS’in OpenStreetMap tabanlı OSRM
 yaya sunucusuna gönderilir. Yanıttaki yürüyüş seçenekleri arasından en
 kısa olanı gösterilir ve konum en az 50 m değiştiğinde rota yeniden
 hesaplanabilir. Harita verisinde bulunmayan anlık yol ve geçit koşulları

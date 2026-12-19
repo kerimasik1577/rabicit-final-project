@@ -1,46 +1,52 @@
-import { themes, modes, planQuery } from './plan.mjs';
+import { themes, modes, planQuery, formatDistance } from './plan.mjs?v=2';
+import { points, snap, streetPath } from './network.mjs';
+import { walkRoute } from '../radar/route.mjs';
 import { museumVisitStatus } from '../radar/museum-hours.mjs';
 
 const byId = id => document.getElementById(id);
-const coords = p => [p.lat,p.lng];
-export function makeTrack(plan) {
-  const route = [{ ...plan.origin, label:plan.origin.name, step:0 }];
-  if (plan.transfer) route.push({ ...plan.transfer, label:plan.transfer.label, step:0 });
-  const quiet = plan.options.path === 'quiet';
-  // Schematic waypoints keep the simulation available even when routing is offline.
-  function via(lat,lng) {
-    const {label,step} = route.at(-1);
-    route.push({lat, lng, label, step});
-  }
-  plan.stops.forEach((s,i) => {
-    const from = route.at(-1);
-    if (from.key === 'ulus' && s.key !== 'sulu') {
-      if (quiet) {
-        via(39.94015,32.85468);
-        via(39.9398,32.85724);
-        via(39.93820,32.85886);
-        via(39.93771,32.86075);
-      } else {
-        via(39.9419,32.85614);
-        via(39.94175,32.85842);
-        via(39.94135,32.85973);
-      }
-      if (s.key === 'kale' && !quiet) via(39.9406,32.8628);
-      else via(39.93855,32.86151);
-    } else if (from.key === 'bus') {
-      via(39.94319,32.86164);
-      via(39.94043,32.86041);
-    } else if (from.key === 'sulu') {
-      via(quiet ? 39.9379 : 39.9396,32.85975);
-    }
-    if (s.key === 'kale' && (from.key !== 'ulus' || quiet) && from.key !== 'gps') {
-      via(39.93773,32.86355);
-      if (quiet) via(39.93896,32.8655);
-      via(39.93964,32.86461);
-    }
-    route.push({ ...s, label:s.name, step:i+1, pause:i < plan.stops.length - 1 });
+export function makeTrack(plan, legs=plan.legs) {
+  const start=plan.transfer || plan.origin;
+  const route=[{...points[legs[0].ids[0]],label:start.name,step:0}];
+  legs.forEach((leg,i)=>{
+    const s=plan.stops[i];
+    const label=route.at(-1).label;
+    for (const id of leg.ids.slice(1,-1)) route.push({...points[id],label,step:i});
+    route.push({...points[leg.ids.at(-1)],label:s.name,step:i+1,stay:s.stay,pause:i<legs.length-1});
   });
   return route;
+}
+
+export function freeTrack() {
+  const stops=walkRoute.map(s=>({...snap(s),name:s.label}));
+  const legs=stops.slice(1).map((s,i)=>streetPath(stops[i].id,s.id));
+  return makeTrack({origin:stops[0],stops:stops.slice(1),legs}).map(p=>({...p,pause:false}));
+}
+
+function compare(plan) {
+  const box=byId('compare');
+  const {options, alternative, stops, visits}=plan;
+  const quiet=options.path==='quiet';
+  const different=alternative && plan.legs.some((leg,i)=>leg.ids.join()!==plan.altLegs[i].ids.join());
+  function card(data,isQuiet,active) {
+    const excess=data.travel+visits-options.minutes;
+    const link=document.createElement(active||excess>0?'div':'a');
+    link.className='variant'+(active?' active':'');
+    const title=document.createElement('b');
+    title.textContent=(isQuiet?'Daha sakin':'En kısa')+(active?' · Seçili':excess>0?' · '+excess+' dk fazla':' · Seç');
+    const detail=document.createElement('span');
+    detail.textContent=formatDistance(data.metres)+' · '+(data.travel-(plan.transfer?.minutes||0))+' dk yürüme · '+data.density+'/100 yoğunluk';
+    link.append(title,detail);
+    if (!active && excess<=0) {
+      link.href='./radar.html?'+planQuery({...options,path:isQuiet?'quiet':'short'})+'&via='+stops.map(s=>s.key).join(',');
+    }
+    box.append(link);
+  }
+  card(plan,quiet,true);
+  if (different) card(alternative,!quiet,false);
+  const label=document.createElement('small');
+  label.textContent=different?'Aynı duraklar · Düşük puan daha sakin sokakları gösterir.':'Bu saatte aynı duraklar için iki seçenek örtüşüyor.';
+  box.append(label);
+  return different ? makeTrack(plan,plan.altLegs) : [];
 }
 
 export function showPanel(on) {
@@ -62,10 +68,11 @@ export function drawTrip(plan, route, radar, onWalk) {
   document.querySelector('.site-brand').href = byId('edit-plan').href;
   byId('trip-meta').textContent = [modes[options.mode], options.path === 'quiet' ? 'Sakin rota' : 'Kısa rota', stops.length + ' durak'].join(' · ');
   byId('trip-budget').textContent = total + ' / ' + options.minutes + ' dk · ' + travel + ' dk yol + ' + visits + ' dk ziyaret · ' + left + ' dk kalır';
-  byId('trip-note').textContent = 'Başlat ile simülasyonu dene. Her durakta Sürdür ile ilerle. Kesikli çizgi şematiktir. Gerçek konumundan yaya tarifi için bir durakta Buraya yürü’yü seç. Saatler ve doluluk değişebilir.';
+  byId('trip-note').textContent = 'Başlat ile simülasyonu dene. Her durakta Sürdür ile ilerle. Sokak yoğunluğu seçilen saat için simüle edilir. Duraklar en yakın yaya ağı noktasında gösterilir. Gerçek konumundan yaya tarifi için bir durakta Buraya yürü’yü seç. Saatler ve doluluk değişebilir.';
+  if (transfer) byId('trip-note').textContent += ' Harita ve simülasyon örnek aktarmadan sonraki yürüyüşü gösterir.';
   const list = byId('trip-stops');
   const nodes = [];
-  const view = radar.plan(route,stops);
+  const view = radar.plan(route,stops,compare(plan));
   byId('frame-trip').onclick = view.fit;
   function add(point, index, sub) {
     const item = document.createElement('div');
@@ -82,6 +89,13 @@ export function drawTrip(plan, route, radar, onWalk) {
       walk.onclick = () => onWalk(point);
       item.append(walk);
     }
+    if (point.streets?.length) {
+      const detail=document.createElement('details');
+      const heading=document.createElement('summary');
+      heading.textContent='Geçilen sokaklar';
+      detail.append(heading,document.createTextNode(point.streets.join(' → ')));
+      item.append(detail);
+    }
     list.append(item);
     if (index !== null) nodes.push(item);
   }
@@ -90,7 +104,7 @@ export function drawTrip(plan, route, radar, onWalk) {
   stops.forEach((stop,i) => {
     const visit = museumVisitStatus(stop);
     const status = visit ? ' · ' + visit.label : '';
-    add(stop,i+1,stop.leg + ' dk yürüyüş · ' + stop.stay + ' dk ziyaret' + status);
+    add(stop,i+1,formatDistance(stop.metres) + ' · ' + (stop.leg || '<1') + ' dk yürüyüş · ' + stop.stay + ' dk ziyaret' + status);
   });
   function mark(step) {
     nodes.forEach((node,j) => node.classList.toggle('here',j === step));

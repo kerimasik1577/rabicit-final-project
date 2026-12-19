@@ -1,3 +1,4 @@
+import { attachHeat } from '../planner/heat.mjs';
 import { RADIUS_METERS } from './places.mjs';
 import { createVisitDetails, updateCrowdBadge } from './visit-details.mjs';
 
@@ -44,7 +45,7 @@ function popupContent(place, onWalkTo) {
   };
 }
 
-export function createRadarMap(L, start, onSelectPosition, onWalkTo) {
+export function createRadarMap(L, start, onSelectPosition, onWalkTo, hour) {
   const map = L.map('map', { zoomControl: false }).setView(asLatLng(start), 14);
   L.control.zoom({ position: 'bottomright' }).addTo(map);
   const street = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -61,6 +62,7 @@ export function createRadarMap(L, start, onSelectPosition, onWalkTo) {
     color: '#1d4ed8', weight: 2, opacity: 0.65, fillOpacity: 0.04, dashArray: '8, 6'
   }).addTo(map).bindTooltip('Altındağ Tarihi ve Kültürel Bölge Sınırı', { sticky: true });
 
+  attachHeat(L,map,hour);
   const circle = L.circle(asLatLng(start), {
     radius: RADIUS_METERS, color: '#2563eb', fillColor: '#3b82f6',
     fillOpacity: 0.10, weight: 2, dashArray: '6, 6', interactive: false
@@ -168,13 +170,17 @@ export function createRadarMap(L, start, onSelectPosition, onWalkTo) {
   map.on('click', event => onSelectPosition(event.latlng));
   return {
     move, setPlaces, frameDirections,
-    plan(route, stops) {
+    plan(route, stops, alternate) {
+      if (alternate.length) L.polyline(alternate.map(asLatLng), {
+        color:'#4d3b9b', weight:5, dashArray:'6 7', opacity:.95, interactive:false
+      }).addTo(map);
+      L.polyline(route.map(asLatLng),{color:'#fff',weight:9,interactive:false}).addTo(map);
       const track = L.polyline(route.map(asLatLng), {
-        color: '#104d38', weight: 5, dashArray: '7 8', opacity: .85, interactive: false
+        color: '#103e38', weight: 5, opacity: 1, interactive: false
       }).addTo(map);
       const markers = new Map();
       for (const [i, stop] of stops.entries()) {
-        const marker = L.marker(asLatLng(stop), {
+        const marker = L.marker(asLatLng(stop.access), {
           title: (i + 1) + '. ' + stop.name, zIndexOffset: 700,
           icon: L.divIcon({
             className: 'trip-pin' + (i === stops.length - 1 ? ' trip-end' : ''),
@@ -194,7 +200,7 @@ export function createRadarMap(L, start, onSelectPosition, onWalkTo) {
         fit,
         focus(point) {
           map.closePopup();
-          map.setView(asLatLng(point), 17, { animate:false });
+          map.setView(asLatLng(point.access || point), 17, { animate:false });
           markers.get(point.key)?.openTooltip();
         }
       };
@@ -210,7 +216,7 @@ export function createRadarMap(L, start, onSelectPosition, onWalkTo) {
       destination.setLatLng(asLatLng(target)).addTo(map);
       routeLine.addTo(map);
     },
-    trace: position => path.addLatLng(asLatLng(position)),
+    trace: position => path.addLatLng(asLatLng(position)).bringToFront(),
     clearPath: position => path.setLatLngs([asLatLng(position)]),
     overview: () => map.setView(DISTRICT_CENTER, 14),
     center: position => map.panTo(asLatLng(position), { animate: false }),
