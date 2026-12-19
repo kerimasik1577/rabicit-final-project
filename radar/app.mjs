@@ -1,20 +1,27 @@
+import { buildPlan, readFix } from '../planner/plan.mjs';
+import { drawTrip, makeTrack, showPanel } from '../planner/trip.mjs';
 import { walkRoute } from './route.mjs';
 import { createPlaceService, crowdEstimate, distanceBetween, nearbyPlaces } from './places.mjs';
-import { createRadarMap } from './map.mjs';
-import { createSimulation } from './simulation.mjs';
+import { createRadarMap } from './map.mjs?v=planner1';
+import { createSimulation } from './simulation.mjs?v=planner1';
 import { createWalkingDirections } from './directions.mjs';
 import { museumVisitStatus } from './museum-hours.mjs';
 import { createVisitDetails, updateCrowdBadge } from './visit-details.mjs';
 
 const byId = id => document.getElementById(id);
-const start = walkRoute[0];
+const params = new URLSearchParams(location.search);
+const request = params.has('minutes') ? buildPlan(Object.fromEntries(params),readFix()) : null;
+const plan = request?.stops ? request : null;
+const route = plan ? makeTrack(plan) : walkRoute;
+const start = route[0];
+let markStep;
 let position = start;
 let title = start.label;
 let tracePoint = start;
 let gpsWatch = null;
 let gpsRun = 0;
 let gpsFix = null;
-let selectedTarget;
+let selectedTarget = plan?.stops[0];
 let automaticTarget;
 let requestWalkTo;
 let filter = 'all';
@@ -33,7 +40,7 @@ const directionSummary = byId('directions-summary');
 const directionOverview = byId('directions-overview');
 const directionNote = byId('directions-note');
 const directions = createWalkingDirections(showDirections);
-const defaultDestination = { ...start, id: 'ulus-square', name: 'Ulus Meydanı' };
+const defaultDestination = { ...walkRoute[0], id: 'ulus-square', name: 'Ulus Meydanı' };
 const statuses = {
   loading: 'OpenStreetMap yükleniyor. Yerel noktalar gösteriliyor.',
   error: 'OpenStreetMap’e şu anda ulaşılamıyor. Mevcut noktalar gösteriliyor.',
@@ -153,7 +160,7 @@ function render() {
 
   previousNearby = new Set(nearby.map(place => place.id));
   previousStatus = result.status;
-  radar.setPlaces(visible, gpsWatch === null ? announcements : []);
+  radar.setPlaces(visible, !plan && gpsWatch === null ? announcements : []);
   renderList(visible);
 
   const calmest = visible.filter(place => place.crowd).reduce((best, place) => (best && best.crowd.score <= place.crowd.score ? best : place), null);
@@ -223,7 +230,7 @@ function showDirections({ state, target, route, fit }) {
 
 function initialize() {
   radar = createRadarMap(globalThis.L, start, next => {
-    if (gpsWatch !== null) return;
+    if (plan || gpsWatch !== null) return;
     simulation.reset();
     follow = true;
     resetTrace(next);
@@ -231,12 +238,19 @@ function initialize() {
     update();
   }, target => requestWalkTo(target));
 
-  const simulation = createSimulation(walkRoute, (next, index, waypoint) => {
-    setLocation(next, index === walkRoute.length - 1 ? 'Yürüyüş tamamlandı' : walkRoute[index].label, true);
+  const simulation = createSimulation(route, (next, index, waypoint) => {
+    const point = route[index];
+    setLocation(next, index === route.length - 1 ? 'Yürüyüş tamamlandı' : point.label, true);
+    if (waypoint && plan) {
+      markStep(point.step);
+      selectedTarget = plan.stops[point.step] ?? plan.stops.at(-1);
+    }
     const now = performance.now();
     if (waypoint || now - lastRender >= 200) {
       lastRender = now;
-      byId('sim-step-label').textContent = `${index + 1}/${walkRoute.length} · ${walkRoute[index].label}`;
+      byId('sim-step-label').textContent = plan
+        ? `${point.step}/${plan.stops.length} · ${point.label}`
+        : `${index + 1}/${route.length} · ${point.label}`;
       update();
     }
   }, state => {
@@ -245,6 +259,7 @@ function initialize() {
     byId('sim-icon').textContent = state === 'walking' ? '⏸' : '🚶';
     byId('sim-progress-card').hidden = state === 'ready';
     if (state === 'paused') render();
+    if (state === 'ready') markStep?.(0);
   });
 
   function toggleWalk() {
@@ -258,6 +273,7 @@ function initialize() {
   }
 
   function setFilter(next) {
+    showPanel(false);
     filter = next;
     document.querySelectorAll('.filter-btn').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
@@ -313,6 +329,18 @@ function initialize() {
     else if (!gpsFix) showDirections({ state: 'locating', target });
     else update();
   };
+
+  if (plan) {
+    markStep = drawTrip(plan, route, radar, requestWalkTo);
+    byId('sim-speed').value = '20';
+    simulation.setSpeed(20);
+  } else if (request?.error) {
+    const note = document.createElement('a');
+    note.href = './?' + params.toString() + '#plan';
+    note.textContent = request.error + ' Planı düzenle.';
+    note.className = 'radar-directions';
+    document.querySelector('.radar-sidebar').prepend(note);
+  }
 
   byId('btn-gps').addEventListener('click', () => {
     if (gpsWatch === null) {

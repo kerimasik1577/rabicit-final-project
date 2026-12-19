@@ -168,6 +168,37 @@ export function createRadarMap(L, start, onSelectPosition, onWalkTo) {
   map.on('click', event => onSelectPosition(event.latlng));
   return {
     move, setPlaces, frameDirections,
+    plan(route, stops) {
+      const track = L.polyline(route.map(asLatLng), {
+        color: '#104d38', weight: 5, dashArray: '7 8', opacity: .85, interactive: false
+      }).addTo(map);
+      const markers = new Map();
+      for (const [i, stop] of stops.entries()) {
+        const marker = L.marker(asLatLng(stop), {
+          title: (i + 1) + '. ' + stop.name, zIndexOffset: 700,
+          icon: L.divIcon({
+            className: 'trip-pin' + (i === stops.length - 1 ? ' trip-end' : ''),
+            html: String(i + 1), iconSize: [30,30], iconAnchor: [15,15]
+          })
+        }).bindTooltip(stop.name).addTo(map);
+        markers.set(stop.key, marker);
+      }
+      function fit() {
+        map.closePopup();
+        map.fitBounds(track.getBounds(), {
+          paddingTopLeft: [38,95], paddingBottomRight: [38,48], maxZoom: 17, animate: false
+        });
+      }
+      fit();
+      return {
+        fit,
+        focus(point) {
+          map.closePopup();
+          map.setView(asLatLng(point), 17, { animate:false });
+          markers.get(point.key)?.openTooltip();
+        }
+      };
+    },
     setDirections(line, target) {
       routeOutline.setLatLngs(line);
       routeLine.setLatLngs(line);

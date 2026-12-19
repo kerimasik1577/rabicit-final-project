@@ -1,109 +1,112 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RabiCit — Altındağ Yürüyüş Radarı</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./radar/radar.css?v=3afd27f09911" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fcf8ef">
+  <meta name="description" content="Ankara Kalesi çevresinde vaktine ve ilgine göre gezi planla. Duraklarını seç, gezi süreni gör ve rotanı haritada dene.">
+  <title>RabiCit · Ankara Kalesi Gezi Planlayıcısı</title>
+  <link rel="icon" href="./planner/mark.svg">
+  <link rel="preload" as="image" href="./planner/kale.webp">
+  <link rel="stylesheet" href="./planner/home.css?v=1">
 </head>
 <body>
-  <header class="site-header">
-    <div class="header-inner">
-      <div class="site-brand">
-        <div class="site-mark" aria-hidden="true">R</div>
-        <div>
-          <h1>RabiCit</h1>
-          <p>Altındağ, Ankara</p>
-        </div>
-      </div>
-
-      <nav class="site-nav" aria-label="Harita ve yürüyüş">
-        <button type="button" data-tab="radar" class="tab-btn active">Radar</button>
-        <button type="button" data-tab="walk" class="tab-btn">Yürüyüş</button>
-        <button type="button" data-tab="calm" class="tab-btn">Sakin rotalar</button>
-        <button type="button" data-tab="district" class="tab-btn">Altındağ</button>
+  <header class="top">
+    <div class="wrap bar">
+      <a href="./" class="brand"><img src="./planner/mark.svg" width="35" height="40" alt="">RabiCit</a>
+      <nav aria-label="Ana menü">
+        <a class="current" href="#plan">Gezi planla</a>
+        <a href="#duraklar">Duraklar</a>
+        <a href="./radar.html">Yürüyüş radarı <i data-icon="external"></i></a>
       </nav>
-
-      <div class="header-actions">
-        <time id="ankara-clock" aria-label="Ankara saati" title="Ankara saati">--:--</time>
-        <button type="button" id="btn-gps" class="gps-button" aria-pressed="false">
-          <span aria-hidden="true">⌖</span>
-          <span id="gps-label">Konum al</span>
-        </button>
-      </div>
+      <button id="saved" class="outline" type="button"><i data-icon="bookmark"></i>Kayıtlı geziler<span id="count" hidden></span></button>
     </div>
   </header>
-
-  <main class="workspace">
-    <section class="map-panel" aria-label="Yürüyüş radarı">
-      <div id="map" aria-label="Altındağ yürüyüş haritası"></div>
-
-      <div class="map-tools">
-        <div class="map-toolbar">
-          <div class="map-position">
-            <span class="position-dot" aria-hidden="true"></span>
-            <div>
-              <div id="status-title">Ulus Meydanı</div>
-              <div id="status-coords">39.94250, 32.85420 · Yarıçap: 1 km</div>
-            </div>
-          </div>
-          <div class="simulation-tools" aria-label="Yürüyüş simülasyonu">
-            <button type="button" id="btn-sim">
-              <span id="sim-icon" aria-hidden="true">🚶</span>
-              <span id="sim-text">Başlat</span>
-            </button>
-            <select id="sim-speed" aria-label="Yürüyüş hızı">
-              <option value="1">1x</option>
-              <option value="2">2x</option>
-              <option value="5">5x</option>
-            </select>
-          </div>
-        </div>
-        <div id="sim-progress-card" class="sim-progress" hidden>
-          <strong>Rota</strong>
-          <span id="sim-step-label">Ulus Meydanı</span>
-        </div>
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap">
+        <div class="kicker"><i data-icon="pin"></i> Altındağ, Ankara</div>
+        <h1 id="hero-title">Ankara Kalesi’ni<br>kendi hızında <em>keşfet.</em></h1>
+        <p>Vaktini ve ilgi alanını seç. Kale çevresindeki durakları sana özel bir geziye dönüştürelim.</p>
       </div>
     </section>
-
-    <aside class="radar-sidebar" aria-labelledby="places-title">
-      <section id="directions-card" class="radar-directions" aria-label="Yaya rotası" hidden>
-        <div class="radar-directions-heading">
-          <strong id="directions-target"></strong>
-          <button id="directions-overview" type="button" hidden>Haritaya sığdır</button>
-        </div>
-        <p id="directions-summary" role="status"></p>
-        <p id="directions-note" hidden>OpenStreetMap yaya yollarını kullanır. Yolu ve geçitleri bulunduğun yerde kontrol et.</p>
+    <div class="wrap">
+      <form id="plan">
+        <section class="controls" aria-labelledby="settings">
+          <div class="head">
+            <h2 id="settings"><i data-icon="tune"></i>Gezi tercihlerin</h2>
+            <button type="reset" class="text"><i data-icon="reset"></i>Sıfırla</button>
+          </div>
+          <div class="fields">
+            <div>
+              <label for="start"><i data-icon="pin"></i>Başlangıç noktası</label>
+              <div class="select"><select name="start" id="start">
+                <option value="ulus">Ulus Meydanı</option>
+                <option value="gate">Kale Meydanı</option>
+                <option value="gps">Konumum (GPS)</option>
+              </select><i data-icon="down"></i></div>
+            </div>
+            <fieldset>
+              <legend><i data-icon="clock"></i>Gezi süresi</legend>
+              <div id="minutes" class="choice"></div>
+            </fieldset>
+            <div>
+              <label for="theme"><i data-icon="castle"></i>İlgi alanı</label>
+              <div class="select"><select name="theme" id="theme">
+                <option value="kale">Kale çevresi</option>
+                <option value="museum">Müzeler</option>
+                <option value="han">Tarihi hanlar</option>
+              </select><i data-icon="down"></i></div>
+            </div>
+            <fieldset>
+              <legend><i data-icon="timer"></i>Durak başına süre</legend>
+              <div id="stay" class="choice"></div>
+            </fieldset>
+            <fieldset class="wide">
+              <legend><i data-icon="route"></i>Ulaşım şekli</legend>
+              <div id="mode" class="choice"></div>
+              <small id="transit-info" hidden></small>
+            </fieldset>
+            <fieldset class="wide">
+              <legend><i data-icon="sign"></i>Rota tercihi</legend>
+              <div id="path" class="choice"></div>
+            </fieldset>
+          </div>
+          <div id="location" hidden><span id="gps-info"></span><button type="button" id="locate" class="text">Konumu al</button></div>
+          <button type="button" id="pinned" hidden></button>
+        </section>
+        <section class="preview" aria-labelledby="result-title">
+          <div class="head">
+            <h2 id="result-title">Rota önizlemesi</h2>
+            <button id="bookmark" type="button" title="Geziyi kaydet" aria-label="Geziyi kaydet" aria-pressed="false"><i data-icon="bookmark"></i></button>
+          </div>
+          <div id="summary" role="status" aria-live="polite"></div>
+          <ol id="itinerary" aria-label="Gezi sırası"></ol>
+          <div id="breakdown"></div>
+          <button type="submit" class="primary" id="create">Rotamı oluştur <i data-icon="arrow"></i></button>
+        </section>
+      </form>
+      <noscript>Planlayıcıyı kullanmak için JavaScript’i etkinleştir.</noscript>
+      <details id="info">
+        <summary><i data-icon="info"></i>Süreler nasıl hesaplanıyor?</summary>
+        <p>Bu bir gezi simülasyonudur. Ulaşım ve durak süreleri tek yön için toplanır. Dönüş, trafik, kuyruk, bekleme ve park yeri arama dahil değildir. Kısa ve sakin seçenekleri örnek güzergâhlara ve mesafe tahminlerine dayanır. Anlık kalabalık verisi kullanılmaz. Otobüs ve araç seçenekleri Ulus’tan başlayan örnek aktarmalardır.</p>
+        <p>Plan tarih bağımsızdır. Müzelerin açık olacağını garanti etmez. Gitmeden önce ziyaret saatlerini kontrol et. Radar, kayıtlı müze saatlerini ve varsa güncel durum kaynağını gösterir.</p>
+      </details>
+      <section id="duraklar" aria-labelledby="explore">
+        <h2 id="explore">Kale çevresindeki duraklar</h2>
+        <p>Ankara Kalesi rotanın son durağı. Ayrıca mutlaka görmek istediğin bir yeri sabitleyebilirsin.</p>
+        <div class="catalog" id="catalog"></div>
+        <a href="#plan" class="back">Planıma dön ↑</a>
       </section>
-
-      <div class="places-toolbar">
-        <div class="places-heading">
-          <h2 id="places-title">Yakındaki mekânlar</h2>
-          <span id="nearby-count">0</span>
-        </div>
-        <p id="radar-notice" role="status"></p>
-        <div class="place-filters" aria-label="Mekân filtreleri">
-          <button type="button" data-filter="all" aria-pressed="true" class="filter-btn">Tümü</button>
-          <button type="button" data-filter="calm" aria-pressed="false" class="filter-btn">Düşük yoğunluk</button>
-          <button type="button" data-filter="museum" aria-pressed="false" class="filter-btn">Müzeler</button>
-          <button type="button" data-filter="open-museums" aria-pressed="false" class="filter-btn">Açık müzeler</button>
-        </div>
-      </div>
-
-      <div id="places-list">
-        <p id="places-empty"></p>
-      </div>
-
-      <div class="quiet-stop">
-        <strong>Daha sakin bir durak</strong>
-        <span id="quiet-stop">Yakındaki mekânlar yükleniyor…</span>
-      </div>
-    </aside>
+      <footer><span>RabiCit · CEIT 435 · Grup 05</span><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap katkıcıları</a></footer>
+    </div>
   </main>
-
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script type="module" src="./radar/app.mjs"></script>
+  <dialog id="saved-list" aria-labelledby="saved-title">
+    <div class="head"><h2 id="saved-title">Kayıtlı geziler</h2><button type="button" id="close" aria-label="Kapat"><i data-icon="close"></i></button></div>
+    <p>Planlar bu tarayıcıda saklanır. GPS koordinatları kaydedilen planlara eklenmez.</p>
+    <div id="saved-items"></div>
+  </dialog>
+  <div id="message" role="status" hidden></div>
+  <script type="module" src="./planner/home.mjs?v=1"></script>
 </body>
 </html>

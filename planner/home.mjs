@@ -1,0 +1,217 @@
+import { buildPlan, defaults, durations, modes, normalize, origins, planQuery, readFix, sites, stays, themes, validFix } from './plan.mjs';
+import { icon } from './icons.mjs';
+
+const $ = id => document.getElementById(id);
+const form = $('plan');
+const storeKey = 'rabicit:plans:v1';
+let plan, keep, pending = false, requestId = 0, messageTimer;
+let fix = readFix();
+document.querySelectorAll('[data-icon]').forEach(i => { i.innerHTML = icon(i.dataset.icon); });
+
+function choices(name, options) {
+  $(name).innerHTML = options.map(([value, title, symbol]) =>
+    '<label><input type="radio" name="' + name + '" value="' + value + '"><span>' +
+    (symbol ? icon(symbol) : '') + title + '</span></label>').join('');
+}
+choices('minutes', durations.map(n => [n, n + ' dk']));
+choices('stay', stays.map(n => [n, n + ' dk']));
+choices('mode', Object.entries(modes).map(([id,title]) => [id,title,id]));
+choices('path', [['short','En kısa','short'],['quiet','Daha sakin','quiet']]);
+
+function notify(message) {
+  $('message').textContent = message;
+  $('message').hidden = false;
+  clearTimeout(messageTimer);
+  messageTimer = setTimeout(() => { $('message').hidden = true; },3500);
+}
+function saved() {
+  try {
+    const values = JSON.parse(localStorage.getItem(storeKey)) || [];
+    return values.map(normalize);
+  } catch { return []; }
+}
+function save(entries) {
+  try {
+    localStorage.setItem(storeKey, JSON.stringify(entries));
+    render();
+    return true;
+  } catch {
+    notify('Bu tarayıcıda kayıt yapılamadı.');
+    return false;
+  }
+}
+function match(entries) {
+  return entries.findIndex(e => planQuery(e) === planQuery(plan.options));
+}
+function load(input) {
+  const values = normalize(input);
+  requestId++;
+  pending = false;
+  keep = values.keep;
+  for (const [name, value] of Object.entries(values)) {
+    if (name !== 'keep') form.elements.namedItem(name).value = String(value);
+  }
+  $('gps-info').textContent = validFix(fix) ? 'Bu sekmedeki son konum kullanılıyor.' : 'Konum izni isteğe bağlıdır.';
+  render();
+}
+function render() {
+  const config = normalize({ ...Object.fromEntries(new FormData(form)), keep });
+  const { start, mode, path, minutes } = config;
+  form.elements.mode.value = mode;
+  for (const input of form.elements.mode) input.disabled = start !== 'ulus' && input.value !== 'walk';
+  const info = start !== 'ulus' ? 'Otobüs ve araç örnekleri için Ulus Meydanı’nı seç.' :
+    mode === 'bus' ? 'Örnek aktarma · 312 ile Anafartalar’dan Bent Deresi’ne, ardından yürüyüş.' :
+    mode === 'car' ? 'Örnek ulaşım · Kale çevresinde park edip yürüyerek devam et.' : '';
+  $('transit-info').hidden = !info;
+  $('transit-info').textContent = info;
+  $('location').hidden = start !== 'gps';
+  $('locate').disabled = pending;
+  $('locate').textContent = validFix(fix) ? 'Konumu yenile' : 'Konumu al';
+  $('pinned').hidden = !keep;
+  $('pinned').textContent = keep ? 'Sabit durak · ' + sites[keep].name + '  ×' : '';
+  document.querySelectorAll('[data-keep]').forEach(button => {
+    const selected = button.dataset.keep === keep;
+    button.setAttribute('aria-pressed', String(selected));
+    button.textContent = selected ? 'Sabitlemeyi kaldır' : 'Rotada sabitle';
+  });
+  plan = buildPlan(config,fix);
+  const entries = saved();
+  $('count').textContent = entries.length;
+  $('count').hidden = !entries.length;
+  const active = !plan.error && match(entries) >= 0;
+  $('bookmark').setAttribute('aria-pressed', String(active));
+  $('bookmark').title = active ? 'Kaydı kaldır' : 'Geziyi kaydet';
+  $('bookmark').setAttribute('aria-label',$('bookmark').title);
+  $('create').disabled = $('bookmark').disabled = Boolean(plan.error) || pending;
+  $('itinerary').replaceChildren();
+  $('breakdown').hidden = !!plan.error;
+  if (plan.error) {
+    $('summary').innerHTML = '<p class="error"></p>';
+    $('summary').firstChild.textContent = pending ? 'GPS konumu bekleniyor…' : plan.error;
+    return;
+  }
+  const { origin, transfer, stops, travel, visits, total, left } = plan;
+  $('summary').innerHTML = '<div class="stats"><b>' + stops.length + ' durak</b><span>' + total + ' / ' + minutes +
+    ' dk</span><small>' + (left ? left + ' dk kaldı' : 'Tam zamanında') + '</small></div>';
+  function row(index, label, duration) {
+    const line = document.createElement('li');
+    line.innerHTML = '<span class="num" aria-hidden="true">' + index + '</span><span>' + label + '</span><small>' + duration + '</small>';
+    $('itinerary').append(line);
+  }
+  row('', origin.name, 'Başlangıç');
+  if (transfer) row(icon(mode), transfer.label, transfer.minutes + ' dk');
+  stops.forEach((s,i) => row(i+1,s.name, s.stay + ' dk'));
+  $('breakdown').innerHTML = '<div class="progress"><b style="width:' + 100*travel/minutes + '%"></b><b style="width:' +
+    100*visits/minutes + '%"></b></div><span><strong>' + travel + ' dk</strong> ulaşım</span><span><strong>' + visits +
+    ' dk</strong> ziyaret</span><small>' + (path === 'quiet' ? 'Sakin rota için ek süre tahminidir. Yoğunluk simüle edilir.' :
+    'Tek yön tahmini · Ziyaret saatlerini kontrol et.') + '</small>';
+}
+
+function locate() {
+  const id = ++requestId;
+  const finish = (point, message) => {
+    if (id !== requestId) return;
+    pending = false;
+    fix = point;
+    $('gps-info').textContent = message;
+    render();
+  };
+  if (!navigator.geolocation) return finish(null,'GPS kullanılamıyor. Bir meydan seçebilirsin.');
+  pending = true;
+  $('gps-info').textContent = 'Konum bekleniyor…';
+  render();
+  navigator.geolocation.getCurrentPosition(({coords}) => {
+    if (id !== requestId) return;
+    const point = { lat:coords.latitude, lng:coords.longitude };
+    try { sessionStorage.setItem('rabicit:origin',JSON.stringify(point)); }
+    catch { return finish(null,'Sekme depolaması kapalı. Bir meydan seçebilirsin.'); }
+    finish(point, 'Konum alındı. Yalnızca bu sekmede kullanılır.');
+  }, () => finish(null,'Konum alınamadı. Tekrar dene veya bir meydan seç.'), {timeout:10000,enableHighAccuracy:true,maximumAge:30000});
+}
+$('locate').onclick = locate;
+form.addEventListener('change', e => {
+  if (e.target.name === 'start') {
+    if (e.target.value === 'gps') return locate();
+    requestId++;
+    pending = false;
+    fix = null;
+    try { sessionStorage.removeItem('rabicit:origin'); } catch { /* storage disabled */ }
+  }
+  render();
+});
+form.addEventListener('reset', e => {
+  e.preventDefault();
+  fix = null;
+  try { sessionStorage.removeItem('rabicit:origin'); } catch { /* storage disabled */ }
+  load(defaults);
+  history.replaceState(null,'',location.pathname);
+});
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  render();
+  if (plan.error || pending) return;
+  const query = planQuery(plan.options);
+  history.replaceState(null,'','?' + query + '#plan');
+  location.assign('./radar.html?' + query);
+});
+function pin(key) {
+  keep = keep === key ? '' : key;
+  render();
+  if (keep) {
+    form.scrollIntoView({block:'start'});
+    notify(sites[keep].name + ' sabitlendi.');
+  }
+}
+$('pinned').onclick = () => pin(keep);
+for (const s of Object.values(sites)) {
+  const card = document.createElement('article');
+  card.innerHTML = '<span class="place-type">' + icon(s.type === 'Müze' ? 'museum' : 'castle') + s.type +
+    '</span><h3>' + s.name + '</h3><p>' + s.desc + '</p>';
+  if (s.key === 'kale') card.innerHTML += '<span class="fixed">Son durak</span>';
+  else {
+    const btn = document.createElement('button');
+    btn.dataset.keep = s.key;
+    btn.type = 'button';
+    btn.onclick = () => pin(s.key);
+    card.append(btn);
+  }
+  $('catalog').append(card);
+}
+$('bookmark').onclick = () => {
+  const entries = saved();
+  const index = match(entries);
+  if (index >= 0) entries.splice(index,1);
+  else entries.unshift(plan.options);
+  if (save(entries)) notify(index >= 0 ? 'Kayıt kaldırıldı.' : 'Gezi bu tarayıcıya kaydedildi.');
+};
+function showSaved() {
+  const entries = saved();
+  $('saved-items').replaceChildren();
+  if (!entries.length) $('saved-items').textContent = 'Henüz gezi kaydetmedin. Rota önizlemesindeki yer imi simgesini kullan.';
+  entries.forEach((e,i) => {
+    const line = document.createElement('div');
+    line.className = 'saved-row';
+    const open = document.createElement('button');
+    open.innerHTML = themes[e.theme].title + ' · ' + e.minutes + ' dk' +
+      '<small>' + (origins[e.start]?.name || 'Konumum') + ' · ' + modes[e.mode] + ' · ' +
+      (e.path === 'short' ? 'Kısa' : 'Sakin') + ' · ' + e.stay + ' dk/durak' +
+      (e.keep ? ' · ' + sites[e.keep].name : '') + '</small>';
+    open.onclick = () => {
+      $('saved-list').close();
+      load(e);
+      form.scrollIntoView({block:'start'});
+    };
+    const remove = document.createElement('button');
+    remove.textContent = 'Sil';
+    remove.onclick = () => {
+      entries.splice(i,1);
+      if (save(entries)) showSaved();
+    };
+    line.append(open,remove);
+    $('saved-items').append(line);
+  });
+}
+$('saved').onclick = () => { showSaved(); $('saved-list').showModal(); };
+$('close').onclick = () => $('saved-list').close();
+load(Object.fromEntries(new URLSearchParams(location.search)));
+window.addEventListener('pageshow', e => { if (e.persisted) render(); });

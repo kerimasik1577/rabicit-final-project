@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RabiCit · Yürüyüş radarı</title>
+  <link rel="icon" href="./planner/mark.svg">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./radar/radar.css?v=3afd27f09911" />
+  <link rel="stylesheet" href="./planner/radar.css?v=1">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="site-brand" href="./" title="Gezi planlayıcısına dön">
+        <img src="./planner/mark.svg" width="36" height="42" alt="">
+        <div>
+          <h1>RabiCit</h1>
+          <p>← Gezi planla</p>
+        </div>
+      </a>
+
+      <nav class="site-nav" aria-label="Harita ve yürüyüş">
+        <button type="button" data-tab="radar" class="tab-btn active">Radar</button>
+        <button type="button" data-tab="walk" class="tab-btn">Yürüyüş</button>
+        <button type="button" data-tab="calm" class="tab-btn">Sakin yerler</button>
+        <button type="button" data-tab="district" class="tab-btn">Altındağ</button>
+      </nav>
+
+      <div class="header-actions">
+        <time id="ankara-clock" aria-label="Ankara saati" title="Ankara saati">--:--</time>
+        <button type="button" id="btn-gps" class="gps-button" aria-pressed="false">
+          <span aria-hidden="true">⌖</span>
+          <span id="gps-label">Konum al</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="map-panel" aria-label="Yürüyüş radarı">
+      <div id="map" aria-label="Altındağ yürüyüş haritası"></div>
+
+      <div class="map-tools">
+        <div class="map-toolbar">
+          <div class="map-position">
+            <span class="position-dot" aria-hidden="true"></span>
+            <div>
+              <div id="status-title">Ulus Meydanı</div>
+              <div id="status-coords">39.94250, 32.85420 · Yarıçap: 1 km</div>
+            </div>
+          </div>
+          <div class="simulation-tools" aria-label="Yürüyüş simülasyonu">
+            <button type="button" id="btn-sim">
+              <span id="sim-icon" aria-hidden="true">🚶</span>
+              <span id="sim-text">Başlat</span>
+            </button>
+            <select id="sim-speed" aria-label="Yürüyüş hızı">
+              <option value="1">1x</option>
+              <option value="2">2x</option>
+              <option value="5">5x</option>
+              <option value="20">20x</option>
+              <option value="50">50x</option>
+            </select>
+          </div>
+        </div>
+        <div id="sim-progress-card" class="sim-progress" hidden>
+          <strong>Rota</strong>
+          <span id="sim-step-label">Ulus Meydanı</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="radar-sidebar" aria-label="Gezi ve mekânlar">
+      <section id="directions-card" class="radar-directions" aria-label="Yaya rotası" hidden>
+        <div class="radar-directions-heading">
+          <strong id="directions-target"></strong>
+          <button id="directions-overview" type="button" hidden>Haritaya sığdır</button>
+        </div>
+        <p id="directions-summary" role="status"></p>
+        <p id="directions-note" hidden>OpenStreetMap yaya yollarını kullanır. Yolu ve geçitleri bulunduğun yerde kontrol et.</p>
+      </section>
+
+      <div id="switcher" hidden>
+        <button type="button" id="my-plan" aria-pressed="true">Gezim</button>
+        <button type="button" id="around" aria-pressed="false">Yakındakiler</button>
+      </div>
+      <section id="trip" aria-label="Gezi planım" hidden>
+        <div class="trip-heading"><h2 id="trip-title"></h2><a id="edit-plan" href="./#plan">Düzenle</a></div>
+        <p id="trip-meta"></p>
+        <p id="trip-budget"></p>
+        <div id="trip-stops"></div>
+        <button type="button" id="frame-trip">Rotanın tamamını göster</button>
+        <p id="trip-note"></p>
+        <a href="./radar.html">Serbest radarı aç ↗</a>
+      </section>
+      <div class="places-toolbar">
+        <div class="places-heading">
+          <h2 id="places-title">Yakındaki mekânlar</h2>
+          <span id="nearby-count">0</span>
+        </div>
+        <p id="radar-notice" role="status"></p>
+        <div class="place-filters" aria-label="Mekân filtreleri">
+          <button type="button" data-filter="all" aria-pressed="true" class="filter-btn">Tümü</button>
+          <button type="button" data-filter="calm" aria-pressed="false" class="filter-btn">Düşük yoğunluk</button>
+          <button type="button" data-filter="museum" aria-pressed="false" class="filter-btn">Müzeler</button>
+          <button type="button" data-filter="open-museums" aria-pressed="false" class="filter-btn">Açık müzeler</button>
+        </div>
+      </div>
+
+      <div id="places-list">
+        <p id="places-empty"></p>
+      </div>
+
+      <div class="quiet-stop">
+        <strong>Daha sakin bir durak</strong>
+        <span id="quiet-stop">Yakındaki mekânlar yükleniyor…</span>
+      </div>
+    </aside>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="./radar/app.mjs?v=planner1"></script>
+</body>
+</html>

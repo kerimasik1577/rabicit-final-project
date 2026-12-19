@@ -1,6 +1,58 @@
-# RabiCit · Altındağ Yürüyüş Radarı
+# RabiCit · Ankara Kalesi gezi planlayıcısı
 
 [GitHub Pages](https://kerimasik1577.github.io/rabicit-final-project/)
+
+## Gezi planla
+
+Ana ekran `index.html` süre, başlangıç, ilgi alanı, ulaşım, yürüyüş tercihi ve her duraktaki
+ziyaret süresine göre düzenlenebilir bir gezi oluşturur. Varsayılan Ulus yürüyüşü
+Kelime Müzesi, Arslanhane Camii, Erimtan ve Ankara Kalesi’ni 90 dakikaya sığdırır.
+Örnekte 28 dakika yol ve 60 dakika ziyaret öngörülür. Her gezi kalede biter.
+Duraklar bölümünden ek bir yer sabitlenebilir. Seçimler süreye sığmazsa
+gereken en kısa süre gösterilir.
+
+- **Rotamı oluştur** ile seçimler doğrulanarak `radar.html` adresine taşınır.
+  Numaralı duraklar, gezi özeti ve simülasyon aynı plandan üretilir.
+- **Başlat** ile simülasyon varsayılan 20x hızda başlar. Her ara ziyarette
+  otomatik durur. **Sürdür** geziye devam eder. **Düzenle** seçimlere geri döner.
+- **Yakındakiler** radarı, **Gezim** planı açar. Doğrudan serbest kullanım için
+  [Yürüyüş radarı](https://kerimasik1577.github.io/rabicit-final-project/radar.html).
+- Yer imi, yalnızca seçimleri bu tarayıcının localStorage alanına yazar.
+  GPS başlangıcı isteğe bağlıdır ve koordinatlar plan bağlantısına veya
+  kaydedilen tercihlere eklenmez. Sekmede sessionStorage kullanılır.
+  Harita, yakındaki noktalar ve yaya tarifi için aşağıdaki dış servisler kullanılır.
+
+### Modelin sınırları
+
+`planner/plan.mjs` temaya göre sıralı durak kümelerini karşılaştırır.
+Kale ve sabit durak korunur. Süreye sığan en çok durağı, eşitlikte tema
+önceliklerini seçer. Yürüyüş süresi kuş uçuşu mesafeden 76 m/dk hızla,
+kısa seçenekte 1,20 ve sakin senaryoda 1,47 yol katsayısıyla tahmin edilir.
+Doğrudan Ulus–Kale örneği proje tanıtımındaki 13 ve 19 dakikayı kullanır.
+Haritadaki kesikli çizgi şematik bir simülasyondur. Sakin seçeneği anlık
+yaya sayımı ya da en sakin sokağın doğrulanmış hesabını yapmaz.
+Otobüs ve otomobil için Ulus’tan örnek 7 dakikalık aktarım varsayılır.
+Gerçek sefer, trafik, park, bekleme, müze saatleri ve dönüş yolculuğu süreye
+katılmaz. GPS ile **Buraya yürü** ayrı bir yaya tarifi ister.
+
+Örnek güzergâhlar Grup 05 proje tanıtımından ve mevcut Altındağ kataloğundan
+uyarlanmıştır. Ek konumlar © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright)
+(ODbL), Mapcarta üzerinden
+[Kelime](https://mapcarta.com/W874846758),
+[Arslanhane](https://mapcarta.com/W363095476),
+[Erimtan](https://mapcarta.com/W871035195),
+[Anadolu Medeniyetleri](https://mapcarta.com/34821044),
+[Çengelhan](https://mapcarta.com/W874846748) ve
+[Çukurhan](https://mapcarta.com/tr/N10778181412).
+Kapak illüstrasyonu proje için yapay zekâyla oluşturulmuştur.
+
+### Kontroller
+
+Node.js 20 veya üzeriyle proje kökünde `node --test tests/*.test.mjs` çalıştırın.
+Testler 2.880 tercih birleşimini, süre ve durak sınırlarını, parametre doğrulamasını,
+duraklarda beklemeyi ve serbest simülasyonu kontrol eder.
+
+## Serbest radar
 
 RabiCit, Ulus Meydanı’ndan Hamamönü’ne kadar uzanan demo rotasında bir yayayı
 simüle eder. Radarın yarıçapı **1.000 m**. Mesafeler kuş uçuşu hesaplanır.
@@ -25,7 +77,8 @@ listesini gösterir.
 
 ## Dosyalar
 
-- `index.html` ve `radar/radar.css` — mevcut turist arayüzü, hız kontrolü ve kartlar
+- `index.html` ve `planner/` — gezi ayarları, süre modeli, kayıtlar ve harita aktarımı
+- `radar.html` ve `radar/radar.css` — mevcut turist arayüzü, hız kontrolü ve kartlar
 - `radar/app.mjs` — GPS, manuel konum, filtreler ve arayüz güncellemeleri
 - `radar/map.mjs` — Leaflet katmanları, yaya, çember, imleçler ve bilgi kartı sırası
 - `radar/simulation.mjs` ve `radar/route.mjs` — animasyon döngüsü, rota ve yerel veri
