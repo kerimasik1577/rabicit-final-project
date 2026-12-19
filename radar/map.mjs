@@ -92,6 +92,7 @@ export function createRadarMap(L, start, onSelectPosition, onWalkTo, hour) {
     }),
     zIndexOffset: 1000, interactive: false, keyboard: false
   }).addTo(map);
+  const tripLayers = L.layerGroup().addTo(map);
   const pins = new Map();
   const queue = new Set();
   let autoTimer;
@@ -180,13 +181,14 @@ export function createRadarMap(L, start, onSelectPosition, onWalkTo, hour) {
   return {
     move, setPlaces, frameDirections,
     plan(route, stops, alternate) {
+      tripLayers.clearLayers();
       if (alternate.length) L.polyline(alternate.map(asLatLng), {
         color:'#4d3b9b', weight:5, dashArray:'6 7', opacity:.95, interactive:false
-      }).addTo(map);
-      L.polyline(route.map(asLatLng),{color:'#fff',weight:9,interactive:false}).addTo(map);
+      }).addTo(tripLayers);
+      L.polyline(route.map(asLatLng),{color:'#fff',weight:9,interactive:false}).addTo(tripLayers);
       const track = L.polyline(route.map(asLatLng), {
         color: '#103e38', weight: 5, opacity: 1, interactive: false
-      }).addTo(map);
+      }).addTo(tripLayers);
       const markers = new Map();
       for (const [i, stop] of stops.entries()) {
         const marker = L.marker(asLatLng(stop.access), {
@@ -195,7 +197,7 @@ export function createRadarMap(L, start, onSelectPosition, onWalkTo, hour) {
             className: 'trip-pin' + (i === stops.length - 1 ? ' trip-end' : ''),
             html: String(i + 1), iconSize: [30,30], iconAnchor: [15,15]
           })
-        }).bindTooltip(stop.name).addTo(map);
+        }).bindTooltip(stop.name).addTo(tripLayers);
         markers.set(stop.key, marker);
       }
       function fit() {

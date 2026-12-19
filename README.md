@@ -22,6 +22,40 @@ gereken en kısa süre gösterilir.
   kaydedilen tercihlere eklenmez. Sekmede sessionStorage kullanılır.
   Harita, yakındaki noktalar ve yaya tarifi için aşağıdaki dış servisler kullanılır.
 
+### Gezi sırasında yeniden planlama
+
+[90 dakikalık örneği aç](https://kerimasik1577.github.io/rabicit-final-project/radar.html?start=ulus&hour=15&minutes=90&stay=15&theme=kale&mode=walk&path=short).
+**Gezim → Rotamı yeniden planla** ile kalan dakikayı, ziyaret süresini,
+sabit durağı ve yol tercihini değiştir. **Durak önerileri** aynı önizlemede
+alternatifleri gösterir. Yürüyüş sırasında açarsan simülasyon durur.
+**Vazgeç** planı olduğu gibi bırakır. **Sürdür** ile yürüyüşe devam edebilirsin.
+
+- Simülasyonda gidilen yol 76 m/dk üzerinden hesaplanır. Varılan durakların
+  planlanan ziyaret süreleri ve başlamış aktarma düşülür. Uzayan ziyaretleri
+  gecikme düğmeleriyle bildir veya kalan süreyi doğrudan gir (0–240 dk).
+  Örnekte ilk durak Kelime Müzesi’nden sonra 61 dk kalır. 20 dk gecikmede
+  Erimtan ve Kale 38 dk sürer. Arslanhane’yi sabitlersen en az 44 dk gerekir.
+- GPS takibinde geçen gerçek süre kullanılır. Ziyaret ettiğin yerleri kendin
+  işaretleyebilirsin. Bir yerin yakınından geçmek ziyaret sayılmaz. Canlı
+  konum 35 metreden çok değişirse önizlemeyi yeniden aç. Başlangıç en yakın
+  ağ noktasına taşınır. Yaya ağına 100 metreden uzakta işlem yapılmaz.
+- Öneriler mevcut konuma kuş uçuşu 1 km içinde, yaya ağına en çok 50 m uzaklıkta
+  ve quiz içeriği olan yerel katalog noktalarından gelir. Yeni müze önerileri
+  için bugünkü tahmini varış, gişe ve kapanış saatleri kontrol edilir.
+  Bilinmeyen saatler belirtilir. Mevcut plandaki olası kapanışlar uyarı verir.
+  Mekân doluluğu tahmini şimdi çıkıldığındaki varışa, sokak yoğunluğu seçilen
+  saate dayanır. En fazla üç ek durak seçebilirsin.
+- [Yeniden planlama](planner/replan.mjs) mevcut durakların göreli sırasını korur.
+  Dinamik programlama, ek duraklar için olası konumları ve çıkarılabilecek
+  ziyaretleri aynı sokak ağı üzerinde karşılaştırır. Kale en sonda kalır.
+  Sabit durak ve seçilen ekler korunur. Süreye sığan en çok ziyaret, eşitlikte
+  seçilen yol tercihi için en az yürüyüş mesafesi hedeflenir. Ek süreler tüm
+  duraklar korunarak hesaplanır. Süre yetmezse gerekli alt sınır gösterilir.
+- **Yeni rotayı uygula** ile harita, simülasyon ve quiz sırası birlikte değişir.
+  Son onaylanan rota, başlangıç ağ düğümü ve tamamlanan duraklar sekmenin
+  sessionStorage alanında tutulur. Yenileme bu rotayı başından açar.
+  Bağlantı ilk planı paylaşır. GPS koordinatları bağlantıya yazılmaz.
+
 ### [Kültür pasaportu](https://kerimasik1577.github.io/rabicit-final-project/#pasaport)
 
 18 durakta birer temsili çizim ve üçer soru bulunur. Çizimler yapay zekâyla

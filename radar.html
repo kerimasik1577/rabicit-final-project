@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="./radar/radar.css?v=3afd27f09911" />
   <link rel="stylesheet" href="./planner/radar.css?v=2">
   <link rel="stylesheet" href="./culture/passport.css">
+  <link rel="stylesheet" href="./planner/replan.css">
 </head>
 <body>
   <header class="site-header">
@@ -74,6 +75,7 @@
         <div id="sim-progress-card" class="sim-progress" hidden>
           <strong>Rota</strong>
           <span id="sim-step-label">Ulus Meydanı</span>
+          <button type="button" id="sim-replan" hidden>Yeniden planla</button>
           <button type="button" id="sim-quiz" hidden>Quiz</button>
         </div>
       </div>
@@ -98,6 +100,11 @@
         <div class="trip-heading"><h2 id="trip-title"></h2><a id="edit-plan" href="./#plan">Düzenle</a></div>
         <p id="trip-meta"></p>
         <p id="trip-budget"></p>
+        <div class="revision-tools">
+          <button type="button" id="revise">Rotamı yeniden planla</button>
+          <button type="button" id="suggest">Durak önerileri</button>
+        </div>
+        <p id="revision-note" role="status"></p>
         <div id="compare" aria-label="Aynı duraklarla yürüyüş seçenekleri"></div>
         <div id="trip-stops"></div>
         <button type="button" id="frame-trip">Rotanın tamamını göster</button>
@@ -129,8 +136,47 @@
     </aside>
   </main>
 
+  <dialog id="revision" aria-labelledby="revision-title">
+    <div class="rv-body">
+      <div class="rv-head">
+        <div><small>ANKARA KALESİ · GEZİM</small><h2 id="revision-title">Rotamı yeniden planla</h2></div>
+        <button type="button" data-cancel aria-label="Kapat">×</button>
+      </div>
+      <p id="rv-location"></p>
+      <div id="rv-content">
+        <details id="rv-visited" hidden>
+          <summary>GPS ile gezdiğim durakları işaretle</summary>
+          <div></div>
+        </details>
+        <div class="rv-fields">
+          <label>Kalan süre (dk)<input type="number" inputmode="numeric" min="0" max="240" step="1" id="rv-time"></label>
+          <label>Durak başına<select id="rv-stay"><option value="10">10 dk</option><option value="15">15 dk</option><option value="20">20 dk</option></select></label>
+          <label>Korunacak durak<select id="rv-keep"></select></label>
+          <label>Yol tercihi<select id="rv-path"><option value="short">En kısa</option><option value="quiet">Daha sakin</option></select></label>
+        </div>
+        <div class="rv-delay"><button type="button" data-delay="10">10 dk geciktim</button>
+          <button type="button" data-delay="20">20 dk geciktim</button>
+          <button type="button" id="rv-reset">Sıfırla</button>
+        </div>
+        <div class="rv-columns">
+          <div id="rv-preview" aria-live="polite"></div>
+          <section id="rv-side">
+            <h3 tabindex="-1" id="rv-title">Alternatif duraklar</h3>
+            <p>1 km içindeki öneriler · Ek süreler tüm duraklar korunursa geçerli. Yoğunluk tahminidir.</p>
+            <div id="rv-picked"></div>
+            <div id="rv-offers"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+    <div class="rv-actions">
+      <strong id="rv-status" role="status"></strong>
+      <button type="button" data-cancel>Vazgeç</button>
+      <button type="button" id="rv-apply" disabled>Yeni rotayı uygula</button>
+    </div>
+  </dialog>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script type="module" src="./radar/app.mjs?v=culture1"></script>
+  <script type="module" src="./radar/app.mjs?v=rev1"></script>
   <script type="module" src="./culture/passport.mjs"></script>
 </body>
 </html>
