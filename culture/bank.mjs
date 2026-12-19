@@ -1,4 +1,4 @@
-// Each entry references one panel in the two nine-panel illustration sheets.
+// Stable display order. The first 18 quiz panels use the original illustrated sheets.
 // Question rows: prompt, correct answer, two distractors, explanation.
 function stop(key, name, panel, local, alt, rows) {
   return {key, name, panel, id: local ? 'local/'+local : 'plan/'+key, alt,
@@ -94,6 +94,46 @@ export const stops = [
     ['Meydanın ortasındaki atlı figür kimi temsil ediyor?','Mustafa Kemal Atatürk','Mehmet Âkif Ersoy','Mimar Sinan','Ulus’taki Zafer Anıtı’nda Atatürk, Sakarya adlı atının üzerindedir.'],
     ['Atlı heykeli yerden yükselten taş bölüme ne denir?','Kaide','Kubbe','Kemer','Kaide heykeli taşır ve kalabalıkta daha uzaklardan görülebilmesini sağlar.'],
     ['Ulus’ta buluşacağın birine bu anıtı hangi adıyla tarif edebilirsin?','Zafer Anıtı','Güven Anıtı','Hitit Güneş Kursu Anıtı','Ulus Meydanı’ndaki atlı anıtın adı Zafer Anıtı’dır.']
+  ]),
+  stop("kina","Kınacızade Konağı",18,null,"Konağın ahşap çıkmalı cephesi",[
+    ["Kınacızade ilk olarak hangi amaçla kullanıldı?","Konut","Kervansaray","Banka","Konak bir Ankara eviydi."],
+    ["Konak hangi yüzyılın sonundan kalma?","19. yüzyıl","16. yüzyıl","13. yüzyıl","Yapının tarihi 1800’lerin sonuna uzanıyor."],
+    ["Konak hangi sokakta yer alıyor?","Kale Kapısı","Türkocağı","Depo","Konağın adresi Kale Kapısı Sokak 28."]
+  ]),
+  stop("pilav","Pilavoğlu Hanı",19,null,"Pilavoğlu Hanı’nın açık avlusu",[
+    ["Pilavoğlu Hanı’nda hangi ürünleri görmeyi beklersin?","El işleri","Tren motorları","Tıbbi malzeme","Handa el sanatı ürünleri satılıyor."],
+    ["Pilavoğlu Hanı’nın çatısında hangi malzeme kullanılmış?","Kiremit","Cam levha","Çadır bezi","Kiremitler çatıyı yağıştan korur."],
+    ["Pilavoğlu Hanı’nda duvara yatay yerleştirilen ahşap elemana ne denir?","Hatıl","Kubbe","Sütun başlığı","Hatıllar duvar örgüsünü bağlar."]
+  ]),
+  stop("pul","PTT Pul Müzesi",20,null,"Pul Müzesi’nin giriş kapısı",[
+    ["Pul Müzesi’nin binasında eskiden ne vardı?","Banka","Darphane","Hamam","Bina Emlak ve Eytam Bankası için yapıldı."],
+    ["PTT Pul Müzesi hangi yıl açıldı?","2013","1926","1881","Restorasyonun ardından 2013’te açıldı."],
+    ["Pul koleksiyonculuğu hangi adla bilinir?","Filateli","Nümismatik","Epigrafi","Filateli posta pullarını ve posta tarihini konu alır."]
+  ]),
+  stop("etno","Ankara Etnografya Müzesi",21,null,"Etnografya Müzesi’nin kubbeli girişi",[
+    ["Etnografya neyi inceler?","Toplumların yaşam biçimlerini","Gök cisimlerini","Kaya katmanlarını","Eşyalar ve gelenekler toplumsal yaşamı anlatır."],
+    ["Etnografya koleksiyonunda giyim kuşamı hangi eser belgeler?","İşlemeli bir cepken","Sütun başlığı","Posta damgası","Cepken kısa bir üst giysisidir."],
+    ["Ahşap bir yüzeyde kesici aletlerle desen oluşturma tekniği hangisi?","Oyma","Dokuma","Sırlama","Oyma işleminde malzemenin bir kısmı çıkarılır."]
+  ]),
+  stop("vakif","Ankara Vakıf Eserleri Müzesi",22,null,"Koleksiyondan geometrik desenli kilim",[
+    ["Vakıf Eserleri Müzesi’nde hangi zanaatın örnekleri var?","Halı dokumacılığı","Saatçilik","Gemi yapımı","Koleksiyonda farklı Anadolu halıları bulunuyor."],
+    ["Halının çevresini saran süslü şeride ne denir?","Bordür","Kubbe","Kitabe","Bordür orta alanı çevreler."],
+    ["Halı koleksiyonunda hangi iki yöre temsil ediliyor?","Bergama ve Kırşehir","Londra ve Paris","Oslo ve Berlin","İki yöre de Anadolu’da dokuma merkezidir."]
+  ]),
+  stop("isbank","Türkiye İş Bankası İktisadi Bağımsızlık Müzesi",23,null,"Ulus’taki banka binasının tavanı",[
+    ["İktisadi Bağımsızlık Müzesi hangi kurumun binasında?","Türkiye İş Bankası","PTT","Devlet Demiryolları","Bina bankanın genel müdürlüğüne ev sahipliği yaptı."],
+    ["Müzenin adındaki iktisat ne demektir?","Ekonomi","Mimarlık","Arkeoloji","Sergiler ekonomi ve bankacılık tarihini ele alıyor."],
+    ["Bankadaki kiralık kasaların amacı nedir?","Değerli eşyaları korumak","Para basmak","Pul tasarlamak","Kilitli bölmeler güvenli saklama sağlar."]
+  ]),
+  stop("palas","Ankara Palas Müzesi",24,null,"Cumhuriyet Caddesi’nden Ankara Palas",[
+    ["Ankara Palas’ın karşısında hangi yapı var?","II. TBMM","Arslanhane Camii","Suluhan","İki yapı Cumhuriyet Caddesi’nde karşı karşıya."],
+    ["Ankara Palas’ı hangi mimar tamamladı?","Kemalettin Bey","Mimar Sinan","Sedefkâr Mehmet Ağa","İlk tasarım Vedat Tek’e, tamamlanan proje Kemalettin Bey’e ait."],
+    ["Ankara Palas ilk kez hangi yıl açıldı?","1928","1888","1968","Yapı Cumhuriyet’in ilk yıllarında hizmete girdi."]
+  ]),
+  stop("julian","Julianus Sütunu",25,null,"Julianus Sütunu ve çevresi, 2024",[
+    ["Julianus Sütunu hangi olayla ilişkilendirilir?","İmparatorun Ankara ziyareti","İlk Meclisin açılışı","Kalenin onarımı","362 yılındaki ziyareti anmak için dikilmiş olabileceği düşünülüyor."],
+    ["Sütunun en üstündeki süslü parçaya ne denir?","Başlık","Kaide","Eşik","Başlık gövdenin üzerinde bulunur."],
+    ["Julianus Sütunu hangi meydanda?","Hükümet Meydanı","Kale Meydanı","Kızılay Meydanı","Sütun Ulus’taki Hükümet Meydanı’nda yer alır."]
   ])
 ];
 export const byKey = new Map(stops.map(stop => [stop.key, stop]));
@@ -106,5 +146,5 @@ const aliases = [
 ];
 export function forPlace(place) {
   return byKey.get(place.key) || stops.find(s => s.id === place.id) ||
-    stops.find(s => aliases[s.panel].test((place.name || '').toLocaleLowerCase('tr-TR')));
+    stops.find(s => s.name === place.name || aliases[s.panel]?.test((place.name || '').toLocaleLowerCase('tr-TR')));
 }

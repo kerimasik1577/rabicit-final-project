@@ -7,7 +7,7 @@ export const catalog=sites;
 const known = k => typeof k==='string' && Object.hasOwn(catalog,k);
 const unique = keys => new Set(keys).size===keys.length;
 const keysOf = plan => plan.stops.map(s=>s.key);
-export const limit = 600;
+export const limit = 720;
 
 export function progress(plan, step, metres, started, gpsMinutes=null) {
   const done=plan.stops.slice(0,step);

@@ -66,7 +66,7 @@ export function drawTrip(plan, route, radar, onWalk, onPath, initialOptions) {
   byId('my-plan').onclick = () => showPanel(true);
   byId('around').onclick = () => showPanel(false);
   showPanel(true);
-  byId('trip-title').textContent = options.theme==='all' && stops.length<18 ? 'Tam tur · Kalan gezi' : themes[options.theme].title;
+  byId('trip-title').textContent = options.theme==='all' && stops.length<byKey.size ? 'Tam tur · Kalan gezi' : themes[options.theme].title;
   byId('edit-plan').href = './?' + planQuery(initialOptions || options) + '#plan';
   document.querySelector('.site-brand').href = byId('edit-plan').href;
   byId('trip-meta').textContent = [modes[options.mode], options.path === 'quiet' ? 'Sakin rota' : 'Kısa rota', stops.length + ' durak'].join(' · ');

@@ -54,7 +54,7 @@ test('budgets, pins, stop order and simulation geometry over all selections', ()
     assert.equal(route.filter(p=>p.pause).length,plan.stops.length-1);
     assert.deepEqual(route.filter(p=>p.stay).map(p=>p.label),plan.stops.map(s=>s.name));
   }
-  assert.equal(checked,12960);
+  assert.equal(checked,28080);
 });
 
 test('simulation stops at visits, resumes, resets, and does not pause on the old radar', () => {

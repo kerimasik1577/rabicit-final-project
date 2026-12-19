@@ -349,5 +349,147 @@
       "license": "CC BY-SA 4.0",
       "terms": "https://creativecommons.org/licenses/by-sa/4.0"
     }
+  ],
+  "kina": [
+    {
+      "file": "kina.webp",
+      "caption": "Konağın ahşap çıkmalı cephesi",
+      "author": "Dosseman",
+      "source": "https://commons.wikimedia.org/wiki/File:Ankara_Kale_034.jpg",
+      "title": "Ankara Kale 034.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "file": "kina-2.webp",
+      "caption": "Kınacızade Konağı’nın giriş merdivenleri",
+      "author": "Sanjageni",
+      "source": "https://commons.wikimedia.org/wiki/File:Ancara_2010_28.JPG",
+      "title": "Ancara 2010 28.JPG",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  ],
+  "pilav": [
+    {
+      "file": "pilav.webp",
+      "caption": "Pilavoğlu Hanı’nın açık avlusu",
+      "author": "Gargarapalvin",
+      "source": "https://commons.wikimedia.org/wiki/File:Kale,_Alt%C4%B1nda%C4%9F_(2023)_34.jpg",
+      "title": "Kale, Altındağ (2023) 34.jpg",
+      "license": "CC BY 4.0",
+      "terms": "https://creativecommons.org/licenses/by/4.0"
+    },
+    {
+      "file": "pilav-2.webp",
+      "caption": "Hanın sokakla avluyu birleştiren geçidi",
+      "author": "Gargarapalvin",
+      "source": "https://commons.wikimedia.org/wiki/File:Kale,_Alt%C4%B1nda%C4%9F_(2023)_32.jpg",
+      "title": "Kale, Altındağ (2023) 32.jpg",
+      "license": "CC BY 4.0",
+      "terms": "https://creativecommons.org/licenses/by/4.0"
+    }
+  ],
+  "pul": [
+    {
+      "file": "pul.webp",
+      "caption": "Pul Müzesi’nin giriş kapısı",
+      "author": "Vikiçizer",
+      "source": "https://commons.wikimedia.org/wiki/File:PTT_Pul_M%C3%BCzesi_2.JPG",
+      "title": "PTT Pul Müzesi 2.JPG",
+      "license": "CC BY-SA 3.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+      "file": "pul-2.webp",
+      "caption": "Taş cephede PTT Pul Müzesi tabelası",
+      "author": "Vikiçizer",
+      "source": "https://commons.wikimedia.org/wiki/File:PTT_Pul_M%C3%BCzesi.JPG",
+      "title": "PTT Pul Müzesi.JPG",
+      "license": "CC BY-SA 3.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  ],
+  "etno": [
+    {
+      "file": "etno.webp",
+      "caption": "Etnografya Müzesi’nin kubbeli girişi",
+      "author": "Bernard Gagnon",
+      "source": "https://commons.wikimedia.org/wiki/File:Ethnography_Museum_of_Ankara.jpg",
+      "title": "Ethnography Museum of Ankara.jpg",
+      "license": "CC BY-SA 3.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+    },
+    {
+      "file": "etno-2.webp",
+      "caption": "Ahi Şerafeddin’e ait ahşap sanduka",
+      "author": "Dosseman",
+      "source": "https://commons.wikimedia.org/wiki/File:Ankara_Ethnography_Museum_Ahi_%C5%9Eerefeddin_T%C3%BCrbesinde_Ahi_%C5%9Eerefeddin%E2%80%99e_ait_olan_sanduka_in_2014_11.jpg",
+      "title": "Ankara Ethnography Museum Ahi Şerefeddin Türbesinde Ahi Şerefeddin’e ait olan sanduka in 2014 11.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  ],
+  "vakif": [
+    {
+      "file": "vakif.webp",
+      "caption": "Koleksiyondan geometrik desenli kilim",
+      "author": "Dosseman",
+      "source": "https://commons.wikimedia.org/wiki/File:Ankara_Displays_in_Ankara_Vak%C4%B1f_Eserleri_M%C3%BCzesi_Kilim_from_Adana_in_2012_05.jpg",
+      "title": "Ankara Displays in Ankara Vakıf Eserleri Müzesi Kilim from Adana in 2012 05.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "file": "vakif-2.webp",
+      "caption": "Bezeli el yazması sayfası",
+      "author": "Dosseman",
+      "source": "https://commons.wikimedia.org/wiki/File:Ankara_Displays_in_Ankara_Vak%C4%B1f_Eserleri_M%C3%BCzesi_Manuscript_in_2012_01.jpg",
+      "title": "Ankara Displays in Ankara Vakıf Eserleri Müzesi Manuscript in 2012 01.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  ],
+  "isbank": [
+    {
+      "file": "isbank.webp",
+      "caption": "Ulus’taki banka binasının tavanı",
+      "author": "MirkoS18",
+      "source": "https://commons.wikimedia.org/wiki/File:T%C3%BCrkiye_%C4%B0%C5%9F_Bankas%C4%B1_Building_in_Ankara_Ulus.jpg",
+      "title": "Türkiye İş Bankası Building in Ankara Ulus.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    {
+      "file": "isbank-2.webp",
+      "caption": "İktisadi Bağımsızlık Müzesi’nin vitrayları",
+      "author": "Gargarapalvin",
+      "source": "https://commons.wikimedia.org/wiki/File:T%C3%BCrkiye_%C4%B0%C5%9F_Bankas%C4%B1_%C4%B0ktisadi_Ba%C4%9F%C4%B1ms%C4%B1zl%C4%B1k_M%C3%BCzesi_02.jpg",
+      "title": "Türkiye İş Bankası İktisadi Bağımsızlık Müzesi 02.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  ],
+  "palas": [
+    {
+      "file": "palas.webp",
+      "caption": "Cumhuriyet Caddesi’nden Ankara Palas",
+      "author": "Cetorhinus",
+      "source": "https://commons.wikimedia.org/wiki/File:Ankara_Palas_1.JPG",
+      "title": "Ankara Palas 1.JPG",
+      "license": "CC BY-SA 3.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  ],
+  "julian": [
+    {
+      "file": "julian.webp",
+      "caption": "Julianus Sütunu ve çevresi, 2024",
+      "author": "Radosław Botev",
+      "source": "https://commons.wikimedia.org/wiki/File:Julian_Column,_Ankara_2024.jpg",
+      "title": "Julian Column, Ankara 2024.jpg",
+      "license": "CC BY 3.0 pl",
+      "terms": "https://creativecommons.org/licenses/by/3.0/pl/deed.en"
+    }
   ]
 }

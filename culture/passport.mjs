@@ -15,6 +15,7 @@ const disclaimer = 'Temsili restoran kuponu. İşletmelerde geçmez, nakit değe
 const onMap = !!document.getElementById('map');
 
 function art(s) {
+  if (s.panel >= 18) return `<img class="cp-art" style="object-fit:cover" alt="${s.alt}" src="${new URL(`../guide/photos/${s.key}.webp`,import.meta.url)}">`;
   const tile = s.panel % 9;
   return `<span role="img" aria-label="${s.alt}" class="cp-art ${s.panel<9?'cp-kale':'cp-ulus'}"
     style="background-position:${(tile%3)*50}% ${Math.floor(tile/3)*50}%"></span>`;
@@ -74,7 +75,7 @@ export function openQuiz(key) {
     const q = run.questions[index];
     display(stop.name,`Görsel quiz · Soru ${index+1} / 3`,`
       <div class="cp-question">
-        <div class="cp-picture">${art(stop)}<small>Temsili çizim</small></div>
+        <div class="cp-picture">${art(stop)}${stop.panel<18?'<small>Temsili çizim</small>':''}</div>
         <div><h3>${q.prompt}</h3>
         <div class="cp-choices">${q.choices.map((choice,i)=>`<button><span>${'ABC'[i]}</span>${choice}</button>`).join('')}</div>
         <div class="cp-feedback" role="status"></div>

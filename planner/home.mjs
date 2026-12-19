@@ -17,7 +17,7 @@ for (let h=0;h<24;h++) $('hour').add(new Option(String(h).padStart(2,'0')+':00 Â
 function timeChoices(theme) {
   const full=theme==='all';
   choices('minutes',(full?tourDurations:durations).map(n=>[n,full?n/60+' saat':n+' dk']));
-  form.elements.minutes.value=full?'480':'90';
+  form.elements.minutes.value=full?'600':'90';
 }
 timeChoices(defaults.theme);
 choices('stay', stays.map(n => [n, n + ' dk']));

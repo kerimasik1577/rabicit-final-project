@@ -10,17 +10,17 @@ function storage() {
   return {getItem:key=>data.get(key),setItem:(key,value)=>data.set(key,value)};
 }
 
-test('18 distinct panels cover all planner stops, starts, local radar points and walk legs',()=>{
-  assert.equal(stops.length,18);
-  assert.equal(byKey.size,18);
+test('Distinct stops cover all planner stops, starts, local radar points and walk legs',()=>{
+  assert.equal(stops.length,26);
+  assert.equal(byKey.size,26);
   assert.equal(walkRoute.length,walkKeys.length);
   walkKeys.forEach(key=>assert.ok(byKey.has(key)));
   const all = [...Object.values(sites),...Object.values(origins),...altindagPlaces];
-  assert.equal(new Set(all.map(p=>forPlace(p).key)).size,18);
+  assert.equal(new Set(all.map(p=>forPlace(p).key)).size,26);
   for (const p of altindagPlaces) assert.equal(forPlace(p).id,p.id);
   assert.equal(forPlace({name:'Erimtan Arkeoloji ve Sanat Müzesi'}).key,'erimtan');
   assert.equal(forPlace({name:'Bilinmeyen müze'}),undefined);
-  assert.equal(new Set(stops.flatMap(s=>s.questions.map(q=>q.prompt))).size,54);
+  assert.equal(new Set(stops.flatMap(s=>s.questions.map(q=>q.prompt))).size,78);
   stops.forEach((s,i)=>{
     assert.equal(s.panel,i);
     assert.ok(s.alt);

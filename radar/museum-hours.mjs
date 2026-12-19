@@ -7,6 +7,24 @@ const dayNames = { Mon: 'Pzt', Tue: 'Sal', Wed: 'Çar', Thu: 'Per', Fri: 'Cum', 
 const religiousClosures = new Set(['2027-03-08', '2027-03-09', '2027-05-15', '2027-05-16']);
 
 const schedules = new Map([
+  // Additional Ulus and Opera museum schedules checked on 19 December 2026.
+  ['plan/etno', {
+    aliases: ['Ankara Etnografya Müzesi','Etnografya Müzesi'],
+    source:'https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=AET02',
+    periods:[{days:everyDay,open:'08:30',close:'17:30',tickets:'17:00'}]
+  }],
+  ['plan/isbank', {
+    aliases:['Türkiye İş Bankası İktisadi Bağımsızlık Müzesi'],
+    source:'https://issanat.com.tr/iktisadi-bagimsizlik-muzesi/',
+    periods:[{days:tuesdayToSunday,open:'10:00',close:'18:00'}],
+    closedDates:['01-01','05-01','2027-03-09','2027-05-16']
+  }],
+  ['plan/pul', {
+    aliases:['PTT Pul Müzesi'],
+    source:'https://pttwebdosya.ptt.gov.tr/api/file/getFile?FileName=ptt_hizmet_katalogu.pdf#page=66',
+    periods:[{days:everyDay,open:'09:00',close:'17:00'}],
+    closedDates:['04-23','05-19','08-30','10-29','2027-03-09','2027-03-10','2027-03-11','2027-05-16','2027-05-17','2027-05-18','2027-05-19']
+  }],
   ['plan/kelime', {
     aliases: ['Kelime Müzesi'],
     source: 'https://okuldisiogrenme.eba.gov.tr/mekan-detay/kelime-muzesi-6403',
@@ -108,7 +126,7 @@ export function museumVisitStatus(place, date = new Date()) {
   const clock = `${time.hour}:${time.minute}`;
   const period = periods.find(({ days }) => days.includes(time.weekday));
   const holiday = day.endsWith('-12-31') || day.endsWith('-01-01') || religiousClosures.has(day);
-  if (holidayClosures && holiday) return status('closed', 'Bugün özel gün nedeniyle kapalı.');
+  if ((holidayClosures && holiday) || schedule.closedDates?.some(d=>day.endsWith(d))) return status('closed', 'Bugün özel gün nedeniyle kapalı.');
   if (!period) return status('closed', 'Bugün ziyaretçi kabul etmiyor.');
 
   const { open, close, tickets } = period;

@@ -118,7 +118,8 @@ function shortestTree(start,quiet) {
       heap.push([next,to]);
     }
   }
-  if (trees.size>=32) trees.delete(trees.keys().next().value);
+  // Keep both route profiles for the 26 stops and starting points.
+  if (trees.size>=64) trees.delete(trees.keys().next().value);
   trees.set(key,{cost,prev});
   return {cost,prev};
 }

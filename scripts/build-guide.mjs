@@ -52,7 +52,7 @@ function page(s) {
         ${images.length>1?'<div class="arrows"><button aria-label="Önceki fotoğraf" data-step="-1">←</button><button aria-label="Sonraki fotoğraf" data-step="1">→</button></div>':''}
       </div>
       <section class="story">
-        <div class="eyebrow">DURAK ${number(key)} / 18 &nbsp; · &nbsp; ${type}</div>
+        <div class="eyebrow">DURAK ${number(key)} / ${stops.length} &nbsp; · &nbsp; ${type}</div>
         <h1>${name}</h1>
         <a class="location" href="${esc(map)}" target="_blank" rel="noopener">${area} ↗</a>
         <p>${story}</p>

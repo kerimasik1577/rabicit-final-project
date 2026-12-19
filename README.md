@@ -4,15 +4,15 @@
 
 ## [Fotoğraflı durak rehberi](https://kerimasik1577.github.io/rabicit-final-project/#duraklar)
 
-18 duraktan birini adına veya türüne göre ara. Karttan ya da gezi sırasındaki
+26 duraktan birini adına veya türüne göre ara. Karttan ya da gezi sırasındaki
 addan mekân sayfasını aç. Örneğin [Kale Meydanı](duraklar/gate.html)
 ile [Ankara Kalesi](duraklar/kale.html) ayrı ziyaret noktalarıdır.
 Detay sayfasındaki **Rotamda sabitle** seçimi planlayıcıya taşır.
 Radar, devam eden yürüyüşü korumak için rehberi yeni sekmede açar.
 Mevcut sabit durak değişebilir. Kale daima son ziyarettir.
 
-**Tam turu planla** ile 6, 8 veya 10 saatlik bir bütçe seç.
-[Örnek tam tur](https://kerimasik1577.github.io/rabicit-final-project/?theme=all&minutes=480&stay=15&hour=15#plan)
+**Tam turu planla** ile 6, 8, 10 veya 12 saatlik bir bütçe seç.
+[Örnek tam tur](https://kerimasik1577.github.io/rabicit-final-project/?theme=all&minutes=600&stay=15&hour=15#plan)
 tüm durakları birer kez içerir. Önce en yakın komşu sırası oluşturulur.
 Sonra her ters çevrilen alt yolun yönlü maliyeti tekrar ölçülerek sıra
 iyileştirilir. Bu sezgisel yöntem küresel en kısa yol garantisi vermez.
@@ -25,7 +25,7 @@ nedeniyle yalnızca dış cephe durağı olarak gösterilir.
 - [İçerikler ve kaynaklar](guide/content.mjs) her mekânın tarihçesini,
   gözlem sorusunu, önerilen süreyi ve ziyaret bilgisini içerir. Süreler
   editoryal öneridir. Rota, planlayıcıdaki durak başı süreyle hesaplanır.
-- [35 fotoğrafın tam kaynak ve lisans dökümü](guide/photos.json) eser adı,
+- [49 fotoğrafın tam kaynak ve lisans dökümü](guide/photos.json) eser adı,
   fotoğrafçı ve lisans bağlantısını içerir. Wikimedia Commons fotoğrafları
   boyutlandırılıp WebP biçimine dönüştürülmüştür. Her dosya kendi kaynak
   lisansı ile sunulur. Kartlardaki fotoğrafların künyeleri bağlantılı
@@ -33,7 +33,7 @@ nedeniyle yalnızca dış cephe durağı olarak gösterilir.
 - [Kaynak sayfalardan](scripts/build-guide.mjs) statik HTML üretmek için
   proje kökünde `node scripts/build-guide.mjs` komutunu çalıştırın.
   Güncelliği `node scripts/build-guide.mjs --check` ile denetleyin.
-- Tam tur ve yakın çevre önerileri aynı 18 noktalı kataloğu kullanır.
+- Tam tur ve yakın çevre önerileri aynı 26 noktalı kataloğu kullanır.
   Konumlar OSM yapıları, geçitler ve yakın yaya yollarından alınan
   yaklaşık noktalardır. Ulucanlar için müze önündeki yaya yaklaşımı
   kullanılır. Antik Hamam ziyaretçi girişi Çankırı Caddesi tarafındadır.
@@ -69,7 +69,7 @@ alternatifleri gösterir. Yürüyüş sırasında açarsan simülasyon durur.
 
 - Simülasyonda gidilen yol 76 m/dk üzerinden hesaplanır. Varılan durakların
   planlanan ziyaret süreleri ve başlamış aktarma düşülür. Uzayan ziyaretleri
-  gecikme düğmeleriyle bildir veya kalan süreyi doğrudan gir (0–600 dk).
+  gecikme düğmeleriyle bildir veya kalan süreyi doğrudan gir (0–720 dk).
   Örnekte ilk durak Kelime Müzesi’nden sonra 61 dk kalır. 20 dk gecikmede
   Erimtan ve Kale 38 dk sürer. Arslanhane’yi sabitlersen en az 44 dk gerekir.
 - GPS takibinde geçen gerçek süre kullanılır. Ziyaret ettiğin yerleri kendin
@@ -95,8 +95,7 @@ alternatifleri gösterir. Yürüyüş sırasında açarsan simülasyon durur.
 
 ### [Kültür pasaportu](https://kerimasik1577.github.io/rabicit-final-project/#pasaport)
 
-18 durakta birer temsili çizim ve üçer soru bulunur. Çizimler yapay zekâyla
-üretildi. Mimari ayrıntıları ve eserleri birebir belgelemeyi amaçlamaz.
+26 durakta üçer soru bulunur. Yeni sekiz quizde rehber fotoğrafları, ilk 18 quizde ise önceden hazırlanmış temsili çizimler kullanılır. Bu çizimler yapay zekâyla üretildi. Mimari ayrıntıları ve eserleri birebir belgelemeyi amaçlamaz.
 Planlı gezide ara duraklarda ve son durakta quiz kendiliğinden açılır.
 Quizi kapatıp geziye devam edebilirsin. Serbest yürüyüşte **Quiz** ile
 ilgili durağa geçebilirsin. Pasaporttan konum izni vermeden de oynayabilirsin.
@@ -159,7 +158,7 @@ Kapak illüstrasyonu proje için yapay zekâyla oluşturulmuştur.
 ### Kontroller
 
 Node.js 20 veya üzeriyle proje kökünde `node --test tests/*.test.mjs` çalıştırın.
-Testler 12.960 kısa gezi tercihini ve 90 tam tur birleşimini, süre ve durak sınırlarını, parametre doğrulamasını,
+Testler 28.080 kısa gezi tercihini ve 120 tam tur birleşimini, süre ve durak sınırlarını, parametre doğrulamasını,
 duraklarda beklemeyi ve serbest simülasyonu kontrol eder.
 
 ## Serbest radar
