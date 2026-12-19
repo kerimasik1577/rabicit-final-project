@@ -57,7 +57,7 @@ function collection(rewards=false) {
       : '<p>Henüz kuponun yok. Ankara Kalesi’nden başlayarak ilk damganı kazanabilirsin.</p><button class="cp-action" data-quiz="kale">Ankara Kalesi quizini aç →</button>'
     : `<div class="cp-grid">${records.map(({stop,record})=>`
       <button data-quiz="${stop.key}">
-        ${art(stop)}
+        <img class="cp-art" src="${new URL(`../guide/photos/${stop.key}.webp`, import.meta.url)}" alt="" width="480" height="320" style="height:auto;object-fit:cover">
         <span class="cp-no">${number(stop)}</span>
         ${record?.earned?'<span class="cp-stamp">✓ 3/3</span>':''}
         <strong>${stop.name}</strong>
