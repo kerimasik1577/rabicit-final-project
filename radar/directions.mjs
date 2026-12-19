@@ -1,5 +1,5 @@
-import { localDirections } from '../planner/network.mjs';
-import { distanceBetween } from './places.mjs';
+import { localDirections } from '../planner/network.mjs?v=guide';
+import { distanceBetween } from './places.mjs?v=guide';
 
 const ROUTER = 'https://routing.openstreetmap.de/routed-foot/route/v1/driving/';
 const MOVE_METERS = 50;

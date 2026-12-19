@@ -1,4 +1,4 @@
-import { edges, points, modelHour, ankaraHour } from './network.mjs';
+import { edges, points, modelHour, ankaraHour } from './network.mjs?v=guide';
 
 function color(value) {
   if (value<25) return '#119f80';

@@ -10,6 +10,7 @@
   <link rel="preload" as="image" href="./planner/kale.webp">
   <link rel="stylesheet" href="./planner/home.css?v=2">
   <link rel="stylesheet" href="./culture/passport.css">
+  <link rel="stylesheet" href="./guide/catalog.css">
 </head>
 <body>
   <header class="top">
@@ -58,6 +59,10 @@
                 <option value="kale">Kale çevresi</option>
                 <option value="museum">Müzeler</option>
                 <option value="han">Tarihi hanlar</option>
+                <option value="ulus">Ulus ve Cumhuriyet</option>
+                <option value="heritage">Antik kent ve inanç</option>
+                <option value="east">Hamamönü ve Ulucanlar</option>
+                <option value="all">18 durak · Tam tur</option>
               </select><i data-icon="down"></i></div>
             </div>
             <fieldset>
@@ -76,6 +81,7 @@
             </fieldset>
           </div>
           <div id="location" hidden><span id="gps-info"></span><button type="button" id="locate" class="text">Konumu al</button></div>
+          <p id="tour-note" hidden>18 durağın tümü rotada. Tam turda kapalı mekânları dışarıdan incele. Sürelere yemek, mola, bilet kuyruğu ve dönüş dahil değil.</p>
           <button type="button" id="pinned" hidden></button>
         </section>
         <section class="preview" aria-labelledby="result-title">
@@ -97,9 +103,18 @@
         <p>Plan tarih bağımsızdır. Müzelerin açık olacağını garanti etmez. Gitmeden önce ziyaret saatlerini kontrol et. Radar, kayıtlı müze saatlerini ve varsa güncel durum kaynağını gösterir.</p>
       </details>
       <section id="duraklar" aria-labelledby="explore">
-        <h2 id="explore">Kale çevresindeki duraklar</h2>
-        <p>Ankara Kalesi rotanın son durağı. Ayrıca mutlaka görmek istediğin bir yeri sabitleyebilirsin. Her durakta üç görsel soruyu yanıtla, <a href="#pasaport" data-book>kültür pasaportuna</a> damga topla.</p>
+        <div class="head guide-head">
+          <h2 id="explore">18 durakta Ankara</h2>
+          <button type="button" id="tour">Tam turu planla →</button>
+        </div>
+        <p>Kale her gezinin son durağı. Bir yeri sabitle veya tümünü kapsayan bir gezi oluştur. Her durakta üç görsel soruyla <a href="#pasaport" data-book>kültür pasaportuna</a> damga topla.</p>
+        <div class="guide-tools">
+          <input type="search" id="guide-search" placeholder="Durak ara" aria-label="Durak ara">
+          <select id="guide-type" aria-label="Durak türü"><option value="">Tüm türler</option></select>
+          <span id="guide-count" role="status"></span>
+        </div>
         <div class="catalog" id="catalog"></div>
+        <small>Fotoğraflar Wikimedia Commons’tan alınmıştır. Fotoğrafçı ve lisans bağlantıları her durağın detay sayfasında yer alır.</small>
         <a href="#plan" class="back">Planıma dön ↑</a>
       </section>
       <footer><span>RabiCit · CEIT 435 · Grup 05</span><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap katkıcıları</a></footer>

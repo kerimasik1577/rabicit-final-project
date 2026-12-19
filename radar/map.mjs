@@ -1,6 +1,6 @@
 import { forPlace } from '../culture/bank.mjs';
-import { attachHeat } from '../planner/heat.mjs';
-import { RADIUS_METERS } from './places.mjs';
+import { attachHeat } from '../planner/heat.mjs?v=guide';
+import { RADIUS_METERS } from './places.mjs?v=guide';
 import { createVisitDetails, updateCrowdBadge } from './visit-details.mjs';
 
 const DISTRICT_CENTER = [39.9410, 32.8615];
@@ -42,7 +42,12 @@ function popupContent(place, onWalkTo) {
     quiz.type = 'button';
     quiz.dataset.quiz = stop.key;
     quiz.textContent = 'Görsel quiz';
-    card.append(quiz);
+    const guide=document.createElement('a');
+    guide.href='./duraklar/'+stop.key+'.html';
+    guide.target='_blank';
+    guide.rel='noopener';
+    guide.textContent='Mekânı incele ↗';
+    card.append(quiz,guide);
   }
   return {
     card,

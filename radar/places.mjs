@@ -1,5 +1,5 @@
-import { altindagPlaces, walkRoute } from './route.mjs';
-import { museumAliases } from './museum-hours.mjs';
+import { altindagPlaces, walkRoute } from './route.mjs?v=guide';
+import { museumAliases } from './museum-hours.mjs?v=guide';
 
 export const RADIUS_METERS = 1000;
 const REFRESH_METERS = 125;

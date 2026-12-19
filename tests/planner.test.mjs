@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildPlan, defaults, normalize, planQuery, durations, stays, modes, themes, sites } from '../planner/plan.mjs';
-import { edges,points,modelHour,snap,streetPath,validHour,localDirections } from '../planner/network.mjs';
-import { makeTrack,freeTrack } from '../planner/trip.mjs';
-import { createSimulation } from '../radar/simulation.mjs';
-import { walkRoute } from '../radar/route.mjs';
+import { buildPlan, defaults, normalize, planQuery, durations, stays, modes, themes, sites } from '../planner/plan.mjs?v=guide';
+import { edges,points,modelHour,snap,streetPath,validHour,localDirections } from '../planner/network.mjs?v=guide';
+import { makeTrack,freeTrack } from '../planner/trip.mjs?v=guide';
+import { createSimulation } from '../radar/simulation.mjs?v=guide';
+import { walkRoute } from '../radar/route.mjs?v=guide';
 
 test('90-minute castle walk optimizes the order on OSM streets and survives the round trip', () => {
   const p = buildPlan({});
@@ -32,7 +32,7 @@ test('budgets, pins, stop order and simulation geometry over all selections', ()
   for (const mode of start === 'ulus' ? Object.keys(modes) : ['walk'])
   for (const minutes of durations)
   for (const stay of stays)
-  for (const theme of Object.keys(themes))
+  for (const theme of Object.keys(themes).filter(k=>k!=='all'))
   for (const path of ['short','quiet'])
   for (const keep of ['', ...Object.keys(sites).filter(k => k!=='kale')]) {
     const args = {start,mode,minutes,stay,theme,path,keep,hour:15};
@@ -54,7 +54,7 @@ test('budgets, pins, stop order and simulation geometry over all selections', ()
     assert.equal(route.filter(p=>p.pause).length,plan.stops.length-1);
     assert.deepEqual(route.filter(p=>p.stay).map(p=>p.label),plan.stops.map(s=>s.name));
   }
-  assert.equal(checked,2880);
+  assert.equal(checked,12960);
 });
 
 test('simulation stops at visits, resumes, resets, and does not pause on the old radar', () => {

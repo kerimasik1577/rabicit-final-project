@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { byKey, stops, forPlace, walkKeys } from '../culture/bank.mjs';
 import { attempt, passport } from '../culture/progress.mjs';
-import { sites, origins } from '../planner/plan.mjs';
-import { altindagPlaces, walkRoute } from '../radar/route.mjs';
+import { sites, origins } from '../planner/plan.mjs?v=guide';
+import { altindagPlaces, walkRoute } from '../radar/route.mjs?v=guide';
 
 function storage() {
   const data = new Map();

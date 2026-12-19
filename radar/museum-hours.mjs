@@ -7,6 +7,11 @@ const dayNames = { Mon: 'Pzt', Tue: 'Sal', Wed: 'Çar', Thu: 'Per', Fri: 'Cum', 
 const religiousClosures = new Set(['2027-03-08', '2027-03-09', '2027-05-15', '2027-05-16']);
 
 const schedules = new Map([
+  ['plan/kelime', {
+    aliases: ['Kelime Müzesi'],
+    source: 'https://okuldisiogrenme.eba.gov.tr/mekan-detay/kelime-muzesi-6403',
+    periods: [{ days: tuesdayToSunday, open:'10:00', close:'17:00' }]
+  }],
   ['local/1', {
     aliases: ['Kurtuluş Savaşı Müzesi', 'Birinci Türkiye Büyük Millet Meclisi', 'War of Independence Museum', 'I. TBMM Binası'],
     source: 'https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=CUM02',

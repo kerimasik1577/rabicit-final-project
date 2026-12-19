@@ -1,4 +1,4 @@
-import { distanceBetween } from './places.mjs';
+import { distanceBetween } from './places.mjs?v=guide';
 
 const WALK_SPEED = 1.45;
 

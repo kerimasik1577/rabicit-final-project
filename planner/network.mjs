@@ -1,6 +1,6 @@
 // OSM node IDs remain distinct at crossings without an explicit junction.
-import data from './streets.mjs';
-import { distanceBetween } from '../radar/places.mjs';
+import data from './streets.mjs?v=guide';
+import { distanceBetween } from '../radar/places.mjs?v=guide';
 
 export const points = data.points.map(([lat,lng])=>({lat,lng}));
 const links = points.map(()=>[]);

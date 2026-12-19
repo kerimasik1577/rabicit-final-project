@@ -1,8 +1,8 @@
 import { byKey } from '../culture/bank.mjs';
-import { themes, modes, planQuery, formatDistance } from './plan.mjs?v=rev1';
-import { points, snap, streetPath } from './network.mjs';
-import { walkRoute } from '../radar/route.mjs';
-import { museumVisitStatus } from '../radar/museum-hours.mjs';
+import { themes, modes, planQuery, formatDistance } from './plan.mjs?v=guide';
+import { points, snap, streetPath } from './network.mjs?v=guide';
+import { walkRoute } from '../radar/route.mjs?v=guide';
+import { museumVisitStatus } from '../radar/museum-hours.mjs?v=guide';
 
 const byId = id => document.getElementById(id);
 export function makeTrack(plan, legs=plan.legs) {
@@ -66,7 +66,7 @@ export function drawTrip(plan, route, radar, onWalk, onPath, initialOptions) {
   byId('my-plan').onclick = () => showPanel(true);
   byId('around').onclick = () => showPanel(false);
   showPanel(true);
-  byId('trip-title').textContent = themes[options.theme].title;
+  byId('trip-title').textContent = options.theme==='all' && stops.length<18 ? 'Tam tur · Kalan gezi' : themes[options.theme].title;
   byId('edit-plan').href = './?' + planQuery(initialOptions || options) + '#plan';
   document.querySelector('.site-brand').href = byId('edit-plan').href;
   byId('trip-meta').textContent = [modes[options.mode], options.path === 'quiet' ? 'Sakin rota' : 'Kısa rota', stops.length + ' durak'].join(' · ');
@@ -102,7 +102,14 @@ export function drawTrip(plan, route, radar, onWalk, onPath, initialOptions) {
       quiz.dataset.quiz = quizKey;
       quiz.textContent = 'Görsel quiz';
       quiz.setAttribute('aria-label',point.name + ' görsel quizi');
-      item.append(quiz);
+      const guide=document.createElement('a');
+      guide.href='./duraklar/'+quizKey+'.html?'+planQuery(initialOptions || options);
+      guide.target='_blank';
+      guide.rel='noopener';
+      guide.className='trip-guide';
+      guide.textContent='Mekânı incele ↗';
+      guide.setAttribute('aria-label',point.name+' detayları (yeni sekme)');
+      item.append(quiz,guide);
     }
     if (point.streets?.length) {
       const detail=document.createElement('details');
