@@ -1,0 +1,36 @@
+[hidden]{display:none!important}
+body{background:#f7f6ef}
+.site-brand{color:#124735;text-decoration:none}
+.site-brand p{color:#166348;font-weight:600}
+.site-nav{justify-content:center}
+.tab-btn:hover,.tab-btn.active,.gps-button[aria-pressed=true],.quiet-stop,#nearby-count,.radar-route-button{background:#e6f1e8;color:#115740}
+.gps-button,#btn-sim,.filter-btn[aria-pressed=true]{background:#115942}
+.gps-button:hover,#btn-sim:hover{background:#0b4533}
+.radar-place-details,.radar-popup-distance{color:#166348}
+.map-panel,.radar-sidebar{border-color:#d9e3da}
+.planned :is(.places-toolbar,#places-list,.quiet-stop){display:none}
+#switcher{display:flex;gap:5px;margin:14px 15px 0;border-radius:10px;background:#eff3ed;padding:4px}
+#switcher button{border:none;flex:1;background:transparent;font-size:13px;color:#375748;padding:8px 2px;font-weight:650;border-radius:8px}
+#switcher button[aria-pressed=true]{color:#fff;background:#125943}
+#trip{padding:18px 16px;overflow:auto;scrollbar-width:thin;color:#183d30}
+.trip-heading{display:flex;gap:6px;align-items:center;justify-content:space-between}
+.trip-heading h2{font-size:19px}
+#trip a,#frame-trip{color:#125943;font-size:12px;font-weight:650}
+#trip-meta,#trip-note,#trip-budget{font-size:12px;line-height:1.55;margin-top:6px;color:#4f6059}
+#trip-budget{padding:10px;background:#f9f3e7;border-radius:9px;color:#74411b;font-weight:600}
+#trip-stops{margin:13px 0}
+.trip-item{border:1px solid #e3e8e0;padding:11px;border-radius:11px;margin:8px 0}
+.trip-item.here{border-color:#37866b;background:#f0f7ef}
+.trip-point,.walk-here{background:none;text-align:left;border:0;padding:0;font-size:13px;font-weight:650;color:#154636}
+.trip-point{display:flex;align-items:flex-start;width:100%;gap:10px}
+.trip-point small{font-weight:400;display:block;margin-top:4px;color:#4b645c;font-size:11px}
+.trip-point b,.trip-pin{display:grid;place-items:center;border-radius:50%;background:#13583f;color:white}
+.trip-point b{width:21px;flex-shrink:0;height:21px;font-size:11px}
+.trip-item:last-child b,.trip-end{background:#bd5025}
+.walk-here{margin:6px 0 0 31px;font-size:12px;text-decoration:underline;text-underline-offset:3px}
+#frame-trip{width:100%;padding:10px;border-radius:10px;border:1px solid #9ebbad;background:#f7faf7}
+#trip-note{margin:12px 0}
+.trip-pin{border:2px solid white;font:700 14px system-ui;box-shadow:0 2px 8px #182d294d}
+#sim-step-label{overflow-wrap:anywhere}
+@media(min-width:1000px){.workspace{grid-template-columns:minmax(0,1fr) minmax(350px,29%)}}
+@media(max-width:740px){.site-nav{justify-content:space-between}.tab-btn{padding-inline:5px;font-size:12px}.map-tools{top:7px;right:7px;left:7px}.map-toolbar{gap:4px;padding:7px}.simulation-tools{gap:4px}.map-position{gap:5px}#status-coords{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sim-progress{max-width:100%}.map-panel{height:clamp(320px,48dvh,480px)}}

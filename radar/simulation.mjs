@@ -25,6 +25,12 @@ export function createSimulation(route, update, stateChanged) {
       travelled -= lengths[segment];
       segment += 1;
       update(route[segment], segment, true);
+      if (route[segment].pause && segment < lengths.length) {
+        travelled = 0;
+        frame = null;
+        setState('paused');
+        return;
+      }
     }
     if (segment === lengths.length) {
       frame = null;
