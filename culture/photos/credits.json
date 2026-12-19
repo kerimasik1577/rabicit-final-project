@@ -1,0 +1,138 @@
+{
+  "notes": "Wikimedia Commons · Boyutlandırılmış WebP kopyaları. Diğer quiz fotoğraflarının künyeleri guide/photos.json dosyasındadır.",
+  "photos": {
+    "kale": {
+      "title": "Castillo de Ankara, Ankara, Turquía, 2024-10-02, DD 04.jpg",
+      "author": "Diego Delso",
+      "source": "https://commons.wikimedia.org/wiki/File:Castillo_de_Ankara,_Ankara,_Turqu%C3%ADa,_2024-10-02,_DD_04.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "kelime": {
+      "title": "Kelime Müzesi alfabe.jpg",
+      "author": "Ottotrugott",
+      "source": "https://commons.wikimedia.org/wiki/File:Kelime_M%C3%BCzesi_alfabe.jpg",
+      "license": "CC0",
+      "terms": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    },
+    "arslan": {
+      "title": "Ankara Aslanhane Camii Seen from Ahi Şerafettin Zaviyesi in 2012 01.jpg",
+      "author": "Dosseman",
+      "source": "https://commons.wikimedia.org/wiki/File:Ankara_Aslanhane_Camii_Seen_from_Ahi_%C5%9Eerafettin_Zaviyesi_in_2012_01.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "erimtan": {
+      "title": "Ankara - Erimtan Arkeoloji ve Sanat Müzesi 0969.jpg",
+      "author": "Phyrexian",
+      "source": "https://commons.wikimedia.org/wiki/File:Ankara_-_Erimtan_Arkeoloji_ve_Sanat_M%C3%BCzesi_0969.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "anadolu": {
+      "title": "Anatolian Civilizations Museum 1367.jpg",
+      "author": "Dosseman",
+      "source": "https://commons.wikimedia.org/wiki/File:Anatolian_Civilizations_Museum_1367.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "cengel": {
+      "title": "Ankara Çengelhan Rahmi Koç Museum General view in 2011 03.jpg",
+      "author": "Dosseman",
+      "source": "https://commons.wikimedia.org/wiki/File:Ankara_%C3%87engelhan_Rahmi_Ko%C3%A7_Museum_General_view_in_2011_03.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "meclis": {
+      "title": "Ankara Museum of the War of Independence in 2005 03.jpg",
+      "author": "Dosseman",
+      "source": "https://commons.wikimedia.org/wiki/File:Ankara_Museum_of_the_War_of_Independence_in_2005_03.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "augustus": {
+      "title": "Ankara Augustus Tapınağı.jpg",
+      "author": "Dilan yavuz ank",
+      "source": "https://commons.wikimedia.org/wiki/File:Ankara_Augustus_Tap%C4%B1na%C4%9F%C4%B1.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "hamam": {
+      "title": "Baños romanos, Ankara, Turquía, 2024-10-03, DD 09.jpg",
+      "author": "Diego Delso",
+      "source": "https://commons.wikimedia.org/wiki/File:Ba%C3%B1os_romanos,_Ankara,_Turqu%C3%ADa,_2024-10-03,_DD_09.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "ulucanlar": {
+      "title": "Ulucanlar Cezaevi Müzesi, Ulus 24.jpg",
+      "author": "Ankara'dan",
+      "source": "https://commons.wikimedia.org/wiki/File:Ulucanlar_Cezaevi_M%C3%BCzesi,_Ulus_24.jpg",
+      "license": "CC0",
+      "terms": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+    },
+    "sulu": {
+      "title": "Ankara Suluhan shops in 2005 10.jpg",
+      "author": "Dosseman",
+      "source": "https://commons.wikimedia.org/wiki/File:Ankara_Suluhan_shops_in_2005_10.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "gate": {
+      "title": "Ankara Kalesi Saat Kulesi ve Burçları.png",
+      "author": "GezilesiYerler",
+      "source": "https://commons.wikimedia.org/wiki/File:Ankara_Kalesi_Saat_Kulesi_ve_Bur%C3%A7lar%C4%B1.png",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "bayram": {
+      "title": "Ankara Hacı Bayram Mosque Interior in 2011 06.jpg",
+      "author": "Dosseman",
+      "source": "https://commons.wikimedia.org/wiki/File:Ankara_Hac%C4%B1_Bayram_Mosque_Interior_in_2011_06.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "hamamonu": {
+      "title": "Hamamönü (9663854025).jpg",
+      "author": "Omer Unlu from Ankara, Turkey",
+      "source": "https://commons.wikimedia.org/wiki/File:Hamam%C3%B6n%C3%BC_(9663854025).jpg",
+      "license": "CC BY 2.0",
+      "terms": "https://creativecommons.org/licenses/by/2.0"
+    },
+    "tacettin-2": {
+      "title": "Ankara Taceddin Sultan Mosque in 2005 01.jpg",
+      "author": "Dosseman",
+      "source": "https://commons.wikimedia.org/wiki/File:Ankara_Taceddin_Sultan_Mosque_in_2005_01.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "tacettin": {
+      "title": "Ankara Taceddin Sultan Mosque - mausoleum in 2005 04.jpg",
+      "author": "Dosseman",
+      "source": "https://commons.wikimedia.org/wiki/File:Ankara_Taceddin_Sultan_Mosque_-_mausoleum_in_2005_04.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "ulus": {
+      "title": "Ulus Zafer Anıtı3.jpg",
+      "author": "Metan59",
+      "source": "https://commons.wikimedia.org/wiki/File:Ulus_Zafer_An%C4%B1t%C4%B13.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "cumhuriyet": {
+      "title": "Ankara Museum of the Republic Presidential lounge in 2019 3910.jpg",
+      "author": "Dosseman",
+      "source": "https://commons.wikimedia.org/wiki/File:Ankara_Museum_of_the_Republic_Presidential_lounge_in_2019_3910.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    },
+    "cukur": {
+      "title": "Ankara Hisar Kapı looking out in 2011 01.jpg",
+      "author": "Dosseman",
+      "source": "https://commons.wikimedia.org/wiki/File:Ankara_Hisar_Kap%C4%B1_looking_out_in_2011_01.jpg",
+      "license": "CC BY-SA 4.0",
+      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  }
+}

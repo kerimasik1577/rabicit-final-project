@@ -1,99 +1,99 @@
-// Stable display order. The first 18 quiz panels use the original illustrated sheets.
+// Stable display order. Each of the first 18 stops uses three different photographs.
 // Question rows: prompt, correct answer, two distractors, explanation.
 function stop(key, name, panel, local, alt, rows) {
   return {key, name, panel, id: local ? 'local/'+local : 'plan/'+key, alt,
     questions: rows.map(([prompt, answer, b, c, why]) => ({prompt, answer, choices:[answer,b,c], why}))};
 }
 export const stops = [
-  stop('kale','Ankara Kalesi',0,10,'Kayalık tepedeki mazgallı surlar, aşağıda evler ve önde farklı motifler taşıyan taşlar.',[
-    ['Kale için bu tepenin seçilmesi savunmaya nasıl katkı sağlar?','Yaklaşanları uzaktan görmeyi sağlar','Suya ulaşmayı kolaylaştırır','Yamaçtaki yolları kısaltır','Yükseklik, çevredeki yolları ve yaklaşanları gözlemlemeyi kolaylaştırır.'],
-    ['Duvarın üstündeki dişli sıra nasıl kullanılmış olabilir?','Siperin arkasından çevreyi gözetmek için','Çatının kiremitlerini tutmak için','Avluda yağmur suyu biriktirmek için','Yüksek parçalar koruma sağlar, aralıklar dışarıyı görmeye imkân verir.'],
-    ['Öndeki bezemeli taş daha eski bir yapıdan alınmışsa ona ne denir?','Devşirme taş','Kilit taşı','Temel taşı','Başka bir yapıdan alınıp yeniden kullanılan parçaya devşirme malzeme denir.']
+  stop('kale','Ankara Kalesi',0,10,'Ankara Kalesi',[
+    ["Kale surlarının hemen altındaki arazi nasıl görünüyor?","Dik ve kayalık","Düz ve kumlu","Sazlık ve sulak","Surlar, fotoğrafın solundaki sarp kayalıkların üzerinde yükseliyor."],
+    ["Burcun duvarında taşların renkleri nasıl bir düzen oluşturuyor?","Açık ve koyu yatay sıralar","Tek renkli bir yüzey","Dikey mavi şeritler","Farklı tonlardaki taş sıraları burcun köşesini dönerek devam ediyor."],
+    ["İç surların üst bölümündeki açıklıkların üst kenarı nasıl?","Kemerli","Üçgen","Düz ve yatay","Koyu renkli açıklıkların üstünde taşlar birer yay oluşturuyor."]
   ]),
-  stop('kelime','Kelime Müzesi',1,0,'A, Ğ ve S harflerinin büyük modelleri ile açık ve kapalı kitaplar.',[
-    ['Çizimdeki hangi harfin üzerinde bir yay var?','Ğ','Ş','Ö','G üzerindeki yay, Türkçedeki yumuşak g harfini oluşturur.'],
-    ['Ortadaki harf hangi sözcükte kendinden önceki ünlüyü uzatır?','Dağ','Dal','Dam','Dağ sözcüğünün sonundaki ğ, önceki ünlünün uzamasını sağlar.'],
-    ['Açık kitapta “kale” sözcüğünün hangi dilden geldiğini arıyorsun. Hangi kaynağı seçersin?','Köken bilgisi sözlüğü','Yazım kılavuzu','Eş anlamlılar sözlüğü','Etimoloji, sözcüklerin kökenini ve zaman içindeki değişimini araştırır.']
+  stop('kelime','Kelime Müzesi',1,0,'Kelime Müzesi',[
+    ["Yuvarlak parçalarla yazılan metnin ilk satırında ne yazıyor?","O ÖYLE","O BÖYLE","ÖYLE Mİ","Açık renkli parçalar ilk satırda “O ÖYLE” sözünü oluşturuyor."],
+    ["Sergi alanının ortasındaki dikey taşıyıcı hangi malzemeyle kaplı görünüyor?","Kırmızı tuğla","Beyaz mermer","Mavi çini","Dikdörtgen tuğlalar, cam bölmenin yanındaki sütunda açıkça görülüyor."],
+    ["Alfabe panosunun altındaki vitrinde neler sergileniyor?","Yazılı kâğıtlar ve belgeler","Seramik vazolar","Metal paralar","Çerçevenin önündeki yatay yüzeyde açık renkli belgeler sıralanmış."]
   ]),
-  stop('arslan','Arslanhane Camii',2,11,'Halı döşeli salonda ahşap direkler, kirişler, turkuaz bir niş ve sağda basamaklı ahşap bölüm.',[
-    ['Tavanın yükünü zemine aktaran uzun direklerde hangi malzeme öne çıkıyor?','Ahşap','Mermer','Tuğla','Arslanhane, ahşap direkli cami mimarisinin Ankara’daki örneklerinden biridir.'],
-    ['Turkuaz desenlerle çevrili nişin adı nedir?','Mihrap','Minber','Şadırvan','Mihrap, camide kıble yönünü gösteren duvar nişidir.'],
-    ['Görevli hutbe okumak için çizimde nereye çıkar?','Sağdaki basamaklı minbere','Ortadaki mihraba','Sütunların arasındaki halıya','Minber, hutbe okumak için kullanılan basamaklı bölümdür.']
+  stop('arslan','Arslanhane Camii',2,11,'Arslanhane Camii',[
+    ["Ahşap tavanı taşıyan uzun direklerin gövdeleri nasıl?","Yuvarlak","Burgu biçimli","Yassı ve geniş","Direklerin silindirik gövdeleri üstte daha geniş başlıklara bağlanıyor."],
+    ["Mihrapta geometrik desenlerin hemen üzerindeki yatay kuşakta ne var?","Hat yazısı","Çiçek resimleri","Hayvan figürleri","Turkuaz bordürler arasındaki yazı şeridi mihrabı boydan boya geçiyor."],
+    ["Karşıdaki minarenin çevresini ne sarıyor?","İnşaat iskelesi","Ahşap balkonlar","Sarmaşıklar","Dikey ve yatay çubuklar minarenin etrafında bir iskele oluşturmuş."]
   ]),
-  stop('erimtan','Erimtan Arkeoloji ve Sanat Müzesi',3,9,'Vitrinin önünde profilden insan başları taşıyan üç sikke, arkada renkli cam kaplar.',[
-    ['Ön sıradaki küçük yuvarlak eserler hangi gruba girer?','Sikkeler','Mühür yüzükleri','Cam boncuklar','Sikke, üzerine işaret veya resim basılmış metal paradır.'],
-    ['Üç portrede de yüzler hangi açıdan verilmiş?','Profilden','Tam karşıdan','Tepeden','Burun ve alın çizgisinin yandan görünmesi profil portreyi ayırt ettirir.'],
-    ['Arka sıradaki kaplardan hangisi tek elle dökmeye en uygun görünüyor?','Kulplu sürahi','Dar boyunlu küçük şişe','Yuvarlak kulpsuz kap','Kulp kavramayı kolaylaştırır. Bir eserin biçimi kullanımına dair ipucu verir.']
+  stop('erimtan','Erimtan Arkeoloji ve Sanat Müzesi',3,9,'Erimtan Arkeoloji ve Sanat Müzesi',[
+    ["Loş salonda eserler nasıl öne çıkarılmış?","Aydınlatılmış cam vitrinlerle","Tavana asılan afişlerle","Yerdeki renkli oklarla","Koyu renkli salonun içinde ışık doğrudan vitrinlere yöneltilmiş."],
+    ["Müzenin dış cephesinde hangi doku baskın?","Taş örgü","Parlak metal levha","Boyalı ahşap çıta","Farklı tonlardaki taşlar hem girişte hem yan duvarda görülüyor."],
+    ["Duvardaki figürün hemen üstünde hangi küçük nesne asılı?","Mavi nazar boncuğu","Pirinç çan","Kırmızı fener","Taş nişin üst kenarında mavi, göz biçimli bir boncuk var."]
   ]),
-  stop('anadolu','Anadolu Medeniyetleri Müzesi',4,7,'Kemerli salonda dairesel bir güneş kursu, içinde dört ayaklı hayvan figürleri ve iki yanda taş kabartmalar.',[
-    ['Ortadaki ışınlı, çember biçimli eser hangi adla tanınır?','Güneş kursu','Silindir mühür','Taş tablet','Güneş kursu, Anadolu arkeolojisinin tanınan simgelerindendir.'],
-    ['Çemberin içindeki figürler hangi gruba giriyor?','Dört ayaklı hayvanlar','Kanatlı kuşlar','Sıralı insan figürleri','Gövde altındaki ince bacaklara ve yukarı uzanan başlara bak.'],
-    ['Yandaki taşta figür yüzeyden yükseliyor. Bu tekniğin adı nedir?','Kabartma','Mozaik','Dokuma','Kabartmada figür, bağlı olduğu yüzeyden öne çıkar.']
+  stop('anadolu','Anadolu Medeniyetleri Müzesi',4,7,'Anadolu Medeniyetleri Müzesi',[
+    ["Metal eserde hayvan figürlerini üstten çevreleyen parça nasıl biçimlendirilmiş?","Burgu gibi kıvrılmış","Düz bir levha hâlinde","Kare kafes şeklinde","Üstteki yay boyunca birbirine dolanmış görünen metal şeritler uzanıyor."],
+    ["Müzenin girişinin arkasında çatıda hangi biçim tekrarlanıyor?","Kubbe","Sivri kule","Üçgen alınlık","Ağaçların arasında yan yana yuvarlak kubbeler seçiliyor."],
+    ["Sergilenen kabın omuz kısmındaki boya bezemesi nasıl?","Açılı ve paralel çizgiler","İç içe daireler","Çiçek demetleri","Koyu çizgiler kabın iki yanında yön değiştirerek köşeli desenler oluşturuyor."]
   ]),
-  stop('cengel','Çengelhan Rahmi M. Koç Müzesi',5,8,'Kemerler altında eski kırmızı otomobil, bisiklet ve büyük çarklı bir makine.',[
-    ['Öndeki iki taşıt ile arkadaki makine hangi hareketi paylaşır?','Bir eksen etrafında dönme','Su üstünde yüzme','Ray üzerinde kayma','Tekerlek ve çarklar, dönme hareketinin farklı kullanım alanlarını gösterir.'],
-    ['Sağdaki ince tekerlekli taşıtta sürücünün gücü hangi parçadan aktarılır?','Pedal','Gidon','Sele','Bisikletin pedalı bacak kuvvetini aktarma sistemine iletir.'],
-    ['Bu eserleri tek başlıkta toplasan hangisi uygun olur?','Sanayi ve ulaşım tarihi','Dokumacılık tarihi','Yazı ve matbaa tarihi','Çengelhan’daki müze, araçlar ve makineler üzerinden teknolojinin değişimini anlatır.']
+  stop('cengel','Çengelhan Rahmi M. Koç Müzesi',5,8,'Çengelhan Rahmi M. Koç Müzesi',[
+    ["Öndeki koyu renkli otomobilin arkasına ne takılmış?","Yedek tekerlek","Bagaj sandığı","Bisiklet taşıyıcı","Aracın arkasında mavi kapaklı yuvarlak yedek tekerlek görülüyor."],
+    ["Hanın kemerli girişinin hemen üstünde hangi bölüm var?","Çok pencereli ahşap çıkma","Taş bir saat kulesi","Üstü açık teras","Ahşap çerçeveli pencereler girişin üzerindeki çıkma boyunca sıralanıyor."],
+    ["Avludaki masaların üstüne gün ışığı nereden geliyor?","Şeffaf çatıdan","Zemindeki camlardan","Duvarın dibindeki menfezlerden","Üst kat kemerlerinin üzerinde ışığı geçiren geniş bir çatı görülüyor."]
   ]),
-  stop('sulu','Suluhan',6,3,'Açık han avlusunda ortada kubbeli bir yapı, iki katlı kemerler ve renkli ürünlerle dolu tezgâhlar.',[
-    ['Avlunun ticaret işlevini en iyi hangi ayrıntı gösterir?','Ürünlerle dolu tezgâhlar','Kubbeli yapı','Taş döşeme','Tezgâhlar, hanın günümüzde de alışveriş için kullanıldığını gösterir.'],
-    ['Üst kattaki kemerli, üstü örtülü geçide ne denir?','Revak','Avlu','Cumba','Revak, bir yanı sütun veya ayaklarla dışarı açılan örtülü geçittir.'],
-    ['Birbirinden farklı dükkânları aynı anda görebilmek için nereye geçersin?','Ortak avluya','Bir dükkânın arka odasına','Hanın dış cephesine','İçe dönük han düzeninde dolaşım ve karşılaşma avluda toplanır.']
+  stop('sulu','Suluhan',6,3,'Suluhan',[
+    ["Suluhan avlusunun ortasındaki küçük yapıya nasıl ulaşılıyor?","Merdivenle","Asma köprüyle","Yürüyen bantla","Sol taraftaki korkuluklu basamaklar ortadaki yapıya çıkıyor."],
+    ["Üst kattaki kemerlerin hemen altında alt katı ne örtüyor?","Eğimli bir sundurma","Renkli bir cam kubbe","Düz bir beton teras","Dükkânların üzerinde avlu boyunca uzanan eğimli örtü görülüyor."],
+    ["Çarşı geçidinde ürünlerin yerleşimi nasıl?","Geçidin iki yanında","Yalnız ortada tek bir tezgahta","Tamamı kapalı dolaplarda","İki yandaki tezgâhlar arasında dar bir yürüme alanı kalmış."]
   ]),
-  stop('cukur','Çukurhan',7,0,'Kemerli alt kat, ahşap üst kat galerisi, cam çatı altında koltuklar ve sehpalar.',[
-    ['Avlunun yağmurdan korunurken gün ışığı almasını ne sağlıyor?','Saydam çatı','Ahşap korkuluk','Taş kemerler','Cam örtü, ışığı geçirirken avluyu dış etkilerden korur.'],
-    ['Bugünkü konaklama ve dinlenme işlevine en güçlü ipucu hangisi?','Koltuk ve sehpa grupları','Kemer açıklıkları','Ahşap direkler','Oturma alanları, ortak mekânın günümüzde nasıl kullanıldığını gösterir.'],
-    ['Tarihî hanın korunup otel olarak kullanılması hangi yaklaşımdır?','Yeniden işlevlendirme','Arkeolojik kazı','Yapıyı başka yere taşıma','Yeni bir kullanım kazandırmak tarihî yapının yaşamını sürdürmesine yardımcı olabilir.']
+  stop('cukur','Çukurhan',7,0,'Çukurhan',[
+    ["Çukurhan’ın üst katında pencereler arasındaki eğik ahşaplar hangi şekli oluşturuyor?","Üçgen","Daire","Kemer","Çapraz ahşaplar dikey parçalarla birleşerek üçgenler oluşturuyor."],
+    ["Sokaktan bakıldığında Çukurhan’ın üst katı boyunca ne tekrarlanıyor?","Ahşap çerçeveli pencereler","Yuvarlak taş balkonlar","Üçgen çatı pencereleri","Uzun cephenin üst katında benzer boyda pencereler sıralanıyor."],
+    ["Hisar Kapısı’ndan Çukurhan’a bakarken hanın cephesini hangi biçimde bir açıklık çerçeveliyor?","Üstü kemerli bir geçit","Tam daire biçiminde bir pencere","Üçgen bir çatı aralığı","Karanlık geçidin aydınlık ucunda kemerin altında Çukurhan’ın ahşap cephesi seçiliyor."]
   ]),
-  stop('gate','Kale Meydanı',8,0,'İki yanda dükkânlar, ortada kemerli kale girişi ve üstünde saat kulesi.',[
-    ['Buluşma saatini kontrol etmek için hangi noktaya bakarsın?','Kapının üzerindeki kuleye','Sağdaki sur dişlerine','Dükkânların saçaklarına','Yüksekteki saat meydanın farklı noktalarından görülebilir.'],
-    ['Kapı boşluğunun üstünde taşlar nasıl dizilmiş?','Bir kemer oluşturacak biçimde','Yatay bir ahşap kiriş üzerine','Düz bir cam örtü altında','Kemer, üzerindeki yükü iki yandaki ayaklara aktarır.'],
-    ['Meydandan surların içine geçişi hangi ayrıntı gösteriyor?','Kemerin ardında devam eden yol','Yan cephedeki pencereler','Saatin altındaki taş sırası','Kapı, dışarıdaki açık alan ile sur içindeki sokakları birbirine bağlar.']
+  stop('gate','Kale Meydanı',8,0,'Kale Meydanı',[
+    ["Kaleye giriş için fotoğrafta nereden geçiliyor?","Kulenin sağındaki kemerli kapıdan","Kulenin tepesindeki açıklıktan","Soldaki otoparktan","Yayaların önünde durduğu geniş kemer surların içinden geçiş sağlıyor."],
+    ["Ağaçların arkasındaki kulenin zaman gösteren parçası ne biçimde?","Daire","Üçgen","Dikdörtgen","Üstteki açıklıkların hemen altında yuvarlak bir saat kadranı var."],
+    ["Saat kulesinin altındaki burç ile sağındaki burcun ortak özelliği ne?","Kavisli taş duvarlar","Camla kaplı yüzeyler","Sivri külahlı çatılar","İki burcun da duvarı yol yönüne doğru yuvarlak bir çıkıntı yapıyor."]
   ]),
-  stop('meclis','Kurtuluş Savaşı Müzesi (I. TBMM)',9,1,'Ahşap sıralar bir kürsüye dönük. Kürsünün üzerinde Türk bayrağı asılı.',[
-    ['Salondaki sıralar hangi noktaya yöneliyor?','Bayrağın altındaki kürsüye','Yan pencerelere','Orta koridora','Bu düzen, konuşmacının görülmesini ve dinlenmesini kolaylaştırır.'],
-    ['Bu sıralarda milletvekillerinin ilk kez toplandığı tarih hangisi?','23 Nisan 1920','19 Mayıs 1919','29 Ekim 1923','Türkiye Büyük Millet Meclisi 23 Nisan 1920’de Ankara’da açıldı.'],
-    ['Bu salonun temsil ettiği millî egemenlik ilkesine göre yetkinin kaynağı kimdir?','Millet','Yalnızca meclis başkanı','Tek bir aile','Milletvekilleri, halkı temsil etmek için Mecliste bir araya gelir.']
+  stop('meclis','Kurtuluş Savaşı Müzesi (I. TBMM)',9,1,'Kurtuluş Savaşı Müzesi (I. TBMM)',[
+    ["Birinci Meclisin önünde sağ alt köşede hangi tarihî araç görülüyor?","Tekerlekli bir top","At arabası","Buharlı lokomotif","Yeşil namlu ve büyük tekerlek topun ayırt edici parçaları."],
+    ["Kıvrımlı saçağın altında yan yana kaç büyük kemerli pencere var?","Üç","İki","Dört","Ortadaki yüksek pencerenin iki yanında birer pencere bulunuyor."],
+    ["Binanın yan cephesindeki kaldırım boyunca hangi yapı malzemesi belirgin?","İri taş bloklar","Renkli seramik levhalar","Ahşap kütükler","Alt duvarda üst üste sıralanmış dikdörtgen taşlar görülüyor."]
   ]),
-  stop('cumhuriyet','Cumhuriyet Müzesi (II. TBMM)',10,2,'Kiremit çatılı iki katlı yapının ortasında merdivenli giriş, üstünde üç kemer ve iki yanda benzer kanatlar.',[
-    ['Çizimdeki cepheyi ortadan dikey olarak bölersen hangi tasarım ilkesi belirginleşir?','Simetri','Rastgele dağılım','Spiral düzen','Ana girişin iki yanındaki pencere grupları birbirini dengeler.'],
-    ['Ana kapının hemen üstündeki açık bölümde kaç büyük kemer var?','Üç','İki','Beş','Ortadaki üç kemer giriş eksenini vurguluyor.'],
-    ['Bu bina hangi yıllar arasında Meclise ev sahipliği yaptı?','1924–1960','1920–1924','1961–1980','İkinci Meclis binası 1924’te kullanılmaya başlandı. Günümüzde Cumhuriyet Müzesi’dir.']
+  stop('cumhuriyet','Cumhuriyet Müzesi (II. TBMM)',10,2,'Cumhuriyet Müzesi (II. TBMM)',[
+    ["İkinci Meclisin ana girişinin üstünde kaç büyük sivri kemer görünüyor?","Üç","Beş","Bir","Ortadaki kapının üzerinde bir, iki yanında da birer kemer var."],
+    ["Tarihî salondaki koltuk grubunun üstünde ne asılı?","Çok kollu avize","Duvar saati","Küre biçimli tek lamba","Salonda tavandan sarkan avizenin pek çok aydınlatma kolu var."],
+    ["Cumhurbaşkanlığı salonundaki koyu renkli panonun merkezinde hangi hayvan motifi var?","Uzun kuyruklu kuş","Kanatlı at","Yeleli aslan","Dalın üzerinde duran kuşun kuyruğu panonun altına doğru uzanıyor."]
   ]),
-  stop('bayram','Hacı Bayram-ı Veli Camii ve Türbesi',11,4,'Kiremit çatılı, kırmızı tuğla duvarlı cami, ince bir minare ve avluda kubbeli su yapısı.',[
-    ['Ana yapının dış duvarında hangi malzeme öne çıkıyor?','Kırmızı tuğla','Beyaz mermer','Cam blok','Pencere aralarındaki küçük kırmızı birimler tuğla örgüyü gösteriyor.'],
-    ['Çizimde ana ibadet alanının üzerini ne örtüyor?','Eğimli kiremit çatı','Tek büyük kubbe','Düz taş teras','Avludaki küçük kubbe ile ana yapının geniş, eğimli çatısına ayrı ayrı bak.'],
-    ['Avludaki küçük, üstü örtülü su yapısına ne ad verilir?','Şadırvan','Minare','Mihrap','Şadırvanlar cami avlularında abdest almak için kullanılabilir.']
+  stop('bayram','Hacı Bayram-ı Veli Camii ve Türbesi',11,4,'Hacı Bayram-ı Veli Camii ve Türbesi',[
+    ["Meydanın üzerindeki uzun minarenin gövdesinde hangi bölüm dışa taşıyor?","Şerefe","Ana giriş kapısı","Kiremitli çatı","Şerefe, minarenin gövdesini çevreleyen dar balkondur."],
+    ["Tuğla cephede alt kattaki geçitlerle üst kattaki pencereler arasında nasıl bir fark var?","Alt geçitler daha geniş","Üst pencereler daha geniş","Hepsi aynı genişlikte","Geniş kemerli geçitlerin üzerinde daha dar pencere açıklıkları sıralanıyor."],
+    ["Caminin içinde ortadaki büyük avizenin arkasında hangi bölüm var?","Mihrap","Avlu kapısı","Şadırvan","Ortadaki avize, kıble duvarındaki süslü mihrabın önünde görülüyor."]
   ]),
-  stop('augustus','Augustus Tapınağı',12,5,'Açık havada üst kısmı yıkılmış taş duvar ve taş yüzeyde yatay satırlar hâlinde işaretler.',[
-    ['Duvarda bir yazıt bulunduğunu en iyi hangi ayrıntı gösteriyor?','Satırlar hâlinde tekrarlanan harfler','Taşlar arasındaki derzler','Duvarın kırık üst kenarı','Bir yüzey üzerindeki düzenli yazı, geçmişten doğrudan bilgi taşıyabilir.'],
-    ['Bu duvardaki gibi eski yazıtları hangi bilim dalı inceler?','Epigrafi','Nümismatik','Botanik','Epigrafi yazıtları, nümismatik ise sikke ve benzeri nesneleri inceler.'],
-    ['Ankara’daki ünlü yazıtın ana konusu nedir?','Augustus’un yaptıkları','Hanın ticaret kuralları','Kalenin onarım masrafları','Tapınaktaki metin Augustus’un yaptıklarını anlatır. Çizimdeki harfler temsili.']
+  stop('augustus','Augustus Tapınağı',12,5,'Augustus Tapınağı',[
+    ["Tapınağın iki yüksek duvarı arasında ne görülüyor?","Gökyüzüne açılan dar bir boşluk","Ahşap kanatlı bir kapı","Renkli camlı bir pencere","Sol taraftaki dikey açıklıktan gün ışığı geçiyor."],
+    ["Duvardaki soluk harfler nasıl sıralanmış?","Yatay satırlar hâlinde","İç içe halkalar hâlinde","Tek bir dikey sütunda","Taşın orta kısmında birbirini izleyen ince yazı satırları seçiliyor."],
+    ["Tapınak duvarının üstünde hangi iki unsur birlikte görülüyor?","Minare ve metal iskelet","Saat kulesi ve bayrak","Kubbeler ve bacalar","Solda ince bir minare, duvarın üstünde metal bir taşıyıcı sistem var."]
   ]),
-  stop('hamam','Ulus · Antik Hamam',13,6,'Kazı alanında düzenli sıralanmış alçak, yuvarlak tuğla ayaklar ve bir bölümde üst döşeme.',[
-    ['Öndeki tuğla ayakların asıl görevi neydi?','Yükseltilmiş döşemeyi taşımak','Avlu sınırını çizmek','Çatıdaki kiremitleri tutmak','Arka tarafta döşemenin ayaklar üzerine nasıl oturduğunu görebilirsin.'],
-    ['Döşeme altında kalan boşluk ısıtmaya nasıl yardım ederdi?','Sıcak havanın dolaşmasını sağlardı','Yağmur suyunu toplardı','Güneş ışığını yansıtırdı','Ocaktan gelen sıcak hava döşemenin altını dolaşarak zemini ısıtırdı.'],
-    ['Çizimde bu düzenin tek bir odanın geniş bir bölümünü kapladığını nasıl anlıyoruz?','Ayaklar her iki yönde de sıralanıyor','Tek sıra bir duvar uzanıyor','Bütün ayaklar tek noktada birleşiyor','Düzenli aralıklar, döşemenin yükünü geniş bir alana dağıtır.']
+  stop('hamam','Ulus · Antik Hamam',13,6,'Ulus · Antik Hamam',[
+    ["Hamamın tabanında çok sayıda küçük tuğla destek nasıl dizilmiş?","Düzenli sıralar hâlinde","Yalnız kenarlarda tek sıra","Birbirine bitişik tek duvar olarak","Aralıklı ayaklar, sıcak havanın döşeme altında dolaşmasına imkân veriyordu."],
+    ["Kazı alanında eski bölümlerin sınırlarını ne belirginleştiriyor?","Alçak taş duvarlar","Yüksek ahşap çitler","Boyalı yol çizgileri","Taş sıralarının yön değiştirdiği yerlerde eski mekânların planı okunabiliyor."],
+    ["Alçak kalıntıların arkasında bugünkü kente ait hangi yapılar yükseliyor?","Çok katlı binalar","Bir su kemeri","Ahşap yel değirmenleri","Arka plandaki yüksek binalar antik kalıntılarla aynı karede."]
   ]),
-  stop('hamamonu','Hamamönü Tarihi Konakları',14,12,'Dar taş döşeli sokakta beyaz evler, ahşap çerçeveli pencereler ve sokağa taşan üst katlar.',[
-    ['Sokağa doğru uzanan kapalı, pencereli çıkmanın adı nedir?','Cumba','Saçak','Revak','Cumba, üst katta dışarı taşan kapalı bölümdür.'],
-    ['Çıkmanın yan pencereleri evde oturana hangi imkânı sağlar?','Sokağın iki yönünü de görebilmeyi','Giriş katını genişletmeyi','Çatıyı yükseltmeyi','Yan açıklıklar, cepheye paralel doğrultuda görüş sağlar.'],
-    ['Sokaktaki evleri bir bütün gibi gösteren ortak ayrıntı hangisi?','Beyaz yüzeyler ve koyu ahşap çerçeveler','Kesintisiz cam cepheler','Üstü açık taş teraslar','Renk ve malzeme tekrarı, sokak boyunca görsel bir bütünlük kurar.']
+  stop('hamamonu','Hamamönü Tarihi Konakları',14,12,'Hamamönü Tarihi Konakları',[
+    ["Hamamönü evinde üst katın sokağa doğru taşan kapalı bölümüne ne denir?","Cumba","Avlu","Sundurma","Pencereli çıkma üst katı genişleten bir cumba örneği."],
+    ["Meydanın solunda bankların arkasında hangi yapı yükseliyor?","Saat kulesi","Taş köprü","Çeşme","Kulenin üst kısmında yuvarlak saat kadranı görülüyor."],
+    ["Eğimli sokakta açık renkli evlerin altında ne görülüyor?","Sokağa açılan dükkânlar","Kapalı garajlar","Sıra sıra sütunlar","Sağdaki dükkânların ürünleri ve tabelaları sokağa bakıyor."]
   ]),
-  stop('tacettin','Tacettin Dergâhı',15,13,'Pencere önünde desenli minderler, masada yazılı kâğıt, kalem, mürekkep hokkası ve lamba.',[
-    ['Masadaki hangi ikili elle yazı yazıldığını düşündürüyor?','Kalem ve mürekkep hokkası','Kitap ve lamba','Minder ve örtü','Hokka yazı için kullanılan mürekkebi tutar.'],
-    ['Bu odanın çağrıştırdığı şair kimdir?','Mehmet Âkif Ersoy','Yahya Kemal Beyatlı','Orhan Veli Kanık','Mehmet Âkif, Ankara’da bulunduğu dönemde Tacettin Dergâhı’nda kaldı.'],
-    ['Şair burada hangi eserin sözlerini kaleme aldı?','İstiklâl Marşı','Onuncu Yıl Marşı','Gençlik Marşı','Tacettin Dergâhı, İstiklâl Marşı’nın yazıldığı yer olarak tanınır.']
+  stop('tacettin','Tacettin Dergâhı',15,13,'Tacettin Dergâhı',[
+    ["Mehmet Âkif Ersoy Evi’nin giriş kapısı fotoğrafta nerede?","İki pencerenin sağında","İki pencerenin arasında","İki pencerenin solunda","Koyu renkli kapının solunda aynı boyda iki pencere var."],
+    ["Taceddin Sultan Camii’nde mihrabın sağındaki merdivenli bölümün adı ne?","Minber","Şadırvan","Mahya","Hutbe okunan minbere korkuluklu basamaklarla çıkılıyor."],
+    ["Taceddin Sultan Türbesi’nde ön plandaki sandukanın örtüsü hangi renk?","Yeşil","Beyaz","Kırmızı","Avizenin altındaki sanduka yeşil bir örtüyle kaplı."]
   ]),
-  stop('ulucanlar','Ulucanlar Cezaevi Müzesi',16,14,'Karşılıklı demir ranzalar, ortada dar geçit ve arka duvarda parmaklıklı pencere.',[
-    ['Buranın ortak bir koğuş olduğunu düşündüren ayrıntı hangisi?','Karşılıklı çok sayıda yatak','Tek bir pencere','Ortadaki boşluk','Aynı odadaki ranzalar, alanı birden fazla kişinin paylaştığını gösterir.'],
-    ['Mekândan çıkışın kısıtlandığını en açık hangi ayrıntı anlatıyor?','Penceredeki demir parmaklıklar','Yatakların yüksekliği','Duvarın rengi','Parmaklıklar ışık geçişine izin verirken hareketi sınırlar.'],
-    ['Bu koğuşu gezen bir tarihçi hangi soruyu yanıtlamak için ek belgeye ihtiyaç duyar?','Belirli bir tarihte burada kimler kaldı?','Ranzalar kaç katlı gösterilmiş?','Pencere odanın neresinde?','Mekân fiziksel koşullara dair ipucu verir. Kişileri ve tarihleri öğrenmek için arşiv kayıtları gerekir.']
+  stop('ulucanlar','Ulucanlar Cezaevi Müzesi',16,14,'Ulucanlar Cezaevi Müzesi',[
+    ["Cezaevi binasının üst kat pencerelerinin üst kenarları nasıl?","Kemerli","Üçgen","Düz ve yatay","Üst sıradaki pencereler yuvarlak kemerlerle sonlanıyor."],
+    ["Koğuşta yatakların yerleştirilme biçimi ne?","İki katlı ranzalar","Tek kişilik yer yatakları","Tavana asılı hamaklar","Metal çerçeveler üst üste iki yatak taşıyor."],
+    ["Dar koridorun sol tarafında hangi unsur tekrarlanıyor?","Hücre kapıları","Açık balkonlar","Geniş vitrinler","Kalın kapılar aynı duvar boyunca art arda dizilmiş."]
   ]),
-  stop('ulus','Ulus Meydanı ve Anafartalar',17,0,'Yüksek bir taş kaide üzerinde atlı figür, kaidede kabartma, çevrede mağazalar ve yayalar.',[
-    ['Meydanın ortasındaki atlı figür kimi temsil ediyor?','Mustafa Kemal Atatürk','Mehmet Âkif Ersoy','Mimar Sinan','Ulus’taki Zafer Anıtı’nda Atatürk, Sakarya adlı atının üzerindedir.'],
-    ['Atlı heykeli yerden yükselten taş bölüme ne denir?','Kaide','Kubbe','Kemer','Kaide heykeli taşır ve kalabalıkta daha uzaklardan görülebilmesini sağlar.'],
-    ['Ulus’ta buluşacağın birine bu anıtı hangi adıyla tarif edebilirsin?','Zafer Anıtı','Güven Anıtı','Hitit Güneş Kursu Anıtı','Ulus Meydanı’ndaki atlı anıtın adı Zafer Anıtı’dır.']
+  stop('ulus','Ulus Meydanı ve Anafartalar',17,0,'Ulus Meydanı ve Anafartalar',[
+    ["Zafer Anıtı’nın en üstündeki figür neyin üzerinde?","At","Savaş arabası","Kaya","Atatürk heykelinin altında atın gövdesi ve bacakları seçiliyor."],
+    ["Meydanın geniş açıdan görünümünde anıtın çevresinde ne var?","Taşıt yolu ve yüksek binalar","Yalnızca ağaçlar","Bir göl ve iskele","Anıt, yol ve çok katlı kent yapılarıyla çevrili."],
+    ["Kaidenin önündeki askerin elinde hangi uzun nesne var?","Tüfek","Kürek","Meşale","Asker figürünün yanından yukarı doğru uzanan tüfeğin namlusu görülüyor."]
   ]),
   stop("kina","Kınacızade Konağı",18,null,"Konağın ahşap çıkmalı cephesi",[
     ["Kınacızade ilk olarak hangi amaçla kullanıldı?","Konut","Kervansaray","Banka","Konak bir Ankara eviydi."],
