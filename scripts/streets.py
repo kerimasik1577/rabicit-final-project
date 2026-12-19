@@ -11,7 +11,7 @@ query = f'[out:json][timeout:45];way["highway"]({s},{w},{n},{e});(._;>;);out bod
 allowed = set("footway pedestrian path steps living_street residential service unclassified tertiary tertiary_link secondary secondary_link primary primary_link track road".split())
 
 def download():
-    for base in ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://api.openstreetmap.org/api/0.6/map']:
+    for base in ['https://api.openstreetmap.org/api/0.6/map', 'https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter']:
         try:
             xml = base.endswith('/map')
             params = {'bbox':f'{w},{s},{e},{n}'} if xml else {'data':query}

@@ -1,3 +1,4 @@
+import { localDirections } from '../planner/network.mjs';
 import { distanceBetween } from './places.mjs';
 
 const ROUTER = 'https://routing.openstreetmap.de/routed-foot/route/v1/driving/';
@@ -35,7 +36,7 @@ export async function fetchWalkingRoute(from, to, signal) {
   };
 }
 
-export function createWalkingDirections(show) {
+export function createWalkingDirections(show,quiet=false) {
   let targetId;
   let requestedFrom;
   let current;
@@ -79,7 +80,7 @@ export function createWalkingDirections(show) {
     requestTime = now;
     if (!hasRoute) show({ state: 'loading', target });
     try {
-      const route = await fetchWalkingRoute(origin, target, controller.signal);
+      const route = localDirections(origin,target,quiet) ?? await fetchWalkingRoute(origin, target, controller.signal);
       if (controller !== current) return;
       if (route) {
         const fit = !hasRoute;

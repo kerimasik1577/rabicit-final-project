@@ -1,4 +1,4 @@
-import { buildPlan, defaults, durations, modes, normalize, origins, planQuery, readFix, sites, stays, themes, validFix } from './plan.mjs';
+import { formatDistance, buildPlan, defaults, durations, modes, normalize, origins, planQuery, readFix, sites, stays, themes, validFix } from './plan.mjs?v=2';
 import { icon } from './icons.mjs';
 
 const $ = id => document.getElementById(id);
@@ -13,6 +13,7 @@ function choices(name, options) {
     '<label><input type="radio" name="' + name + '" value="' + value + '"><span>' +
     (symbol ? icon(symbol) : '') + title + '</span></label>').join('');
 }
+for (let h=0;h<24;h++) $('hour').add(new Option(String(h).padStart(2,'0')+':00 · Ankara',String(h)));
 choices('minutes', durations.map(n => [n, n + ' dk']));
 choices('stay', stays.map(n => [n, n + ' dk']));
 choices('mode', Object.entries(modes).map(([id,title]) => [id,title,id]));
@@ -103,8 +104,7 @@ function render() {
   stops.forEach((s,i) => row(i+1,s.name, s.stay + ' dk'));
   $('breakdown').innerHTML = '<div class="progress"><b style="width:' + 100*travel/minutes + '%"></b><b style="width:' +
     100*visits/minutes + '%"></b></div><span><strong>' + travel + ' dk</strong> ulaşım</span><span><strong>' + visits +
-    ' dk</strong> ziyaret</span><small>' + (path === 'quiet' ? 'Sakin rota için ek süre tahminidir. Yoğunluk simüle edilir.' :
-    'Tek yön tahmini · Ziyaret saatlerini kontrol et.') + '</small>';
+    ' dk</strong> ziyaret</span><small>' + formatDistance(plan.metres) + ' yürüyüş · Yoğunluk ' + plan.density + '/100 (simülasyon)' + '</small>';
 }
 
 function locate() {
@@ -193,7 +193,7 @@ function showSaved() {
     line.className = 'saved-row';
     const open = document.createElement('button');
     open.innerHTML = themes[e.theme].title + ' · ' + e.minutes + ' dk' +
-      '<small>' + (origins[e.start]?.name || 'Konumum') + ' · ' + modes[e.mode] + ' · ' +
+      '<small>' + (origins[e.start]?.name || 'Konumum') + ' · ' + modes[e.mode] + ' · ' + e.hour + ':00 · ' +
       (e.path === 'short' ? 'Kısa' : 'Sakin') + ' · ' + e.stay + ' dk/durak' +
       (e.keep ? ' · ' + sites[e.keep].name : '') + '</small>';
     open.onclick = () => {

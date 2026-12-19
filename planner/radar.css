@@ -34,3 +34,21 @@ body{background:#f7f6ef}
 #sim-step-label{overflow-wrap:anywhere}
 @media(min-width:1000px){.workspace{grid-template-columns:minmax(0,1fr) minmax(350px,29%)}}
 @media(max-width:740px){.site-nav{justify-content:space-between}.tab-btn{padding-inline:5px;font-size:12px}.map-tools{top:7px;right:7px;left:7px}.map-toolbar{gap:4px;padding:7px}.simulation-tools{gap:4px}.map-position{gap:5px}#status-coords{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sim-progress{max-width:100%}.map-panel{height:clamp(320px,48dvh,480px)}}
+.heat-controls{position:absolute;z-index:505;bottom:35px;left:65px;display:flex;gap:7px;align-items:flex-end;font-size:12px}
+#heat-toggle,#heat-legend{box-shadow:0 2px 12px #19252c30;border-radius:10px;border:1px solid #d7e4dc;background:white;color:#174a38}
+#heat-toggle{font-weight:650;padding:10px 12px}
+#heat-toggle:before{display:inline-block;content:'';width:10px;height:10px;border-radius:50%;margin-right:6px;background:linear-gradient(45deg,#28974c,#ffcc32,#e02836)}
+#heat-toggle[aria-pressed=true]{background:#134a39;border-color:white;color:white}
+#heat-legend{padding:7px 11px;font-size:11px}
+.scale{height:6px;margin:4px 0 2px;border-radius:6px;background:linear-gradient(to right,#119f80,#74bb3b,#f1c419,#fc8820,#ef452c,#bd124b)}
+.range{display:flex;justify-content:space-between;font-size:10px}
+#compare{display:grid;gap:6px;margin-top:10px}
+#compare .variant{border:1px solid #e0e3e0;background:#fff;padding:9px;border-radius:10px;text-decoration:none;display:grid;gap:4px;font-size:12px}
+#compare .variant.active{border-color:#2f8262;background:#ecf5ee}
+.variant b:before{content:'';display:inline-block;width:23px;vertical-align:middle;border-top:3px dashed #4d3b9b;margin-right:7px}
+.variant.active b:before{border-top:3px solid #103e38}
+#compare small,.variant span{font-size:11px;font-weight:500;color:#465952}
+#compare a:hover{border-color:#4d3b9b}
+@media(max-width:600px){.heat-controls{bottom:18px;left:57px;gap:3px;flex-direction:column-reverse;align-items:start}#heat-toggle{font-size:11px;padding:6px 9px}#heat-legend{font-size:10px;padding:4px 8px}}
+.trip-item details{font-size:11px;color:#485e55;margin:7px 0 0 31px;line-height:1.6}
+.trip-item summary{cursor:pointer;color:#14634c;font-weight:600}

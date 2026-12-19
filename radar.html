@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./radar/radar.css?v=3afd27f09911" />
-  <link rel="stylesheet" href="./planner/radar.css?v=1">
+  <link rel="stylesheet" href="./planner/radar.css?v=2">
 </head>
 <body>
   <header class="site-header">
@@ -42,6 +42,10 @@
     <section class="map-panel" aria-label="Yürüyüş radarı">
       <div id="map" aria-label="Altındağ yürüyüş haritası"></div>
 
+      <div class="heat-controls">
+        <button type="button" id="heat-toggle" aria-pressed="true" aria-controls="heat-legend">Isı haritası</button>
+        <div id="heat-legend"><strong id="heat-hour"></strong><div class="scale"></div><div class="range"><span>Sakin</span><span>Yoğun</span></div></div>
+      </div>
       <div class="map-tools">
         <div class="map-toolbar">
           <div class="map-position">
@@ -90,6 +94,7 @@
         <div class="trip-heading"><h2 id="trip-title"></h2><a id="edit-plan" href="./#plan">Düzenle</a></div>
         <p id="trip-meta"></p>
         <p id="trip-budget"></p>
+        <div id="compare" aria-label="Aynı duraklarla yürüyüş seçenekleri"></div>
         <div id="trip-stops"></div>
         <button type="button" id="frame-trip">Rotanın tamamını göster</button>
         <p id="trip-note"></p>
@@ -121,6 +126,6 @@
   </main>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script type="module" src="./radar/app.mjs?v=planner1"></script>
+  <script type="module" src="./radar/app.mjs?v=streets2"></script>
 </body>
 </html>

@@ -1,18 +1,18 @@
-import { buildPlan, readFix } from '../planner/plan.mjs';
-import { drawTrip, makeTrack, showPanel } from '../planner/trip.mjs';
+import { buildPlan, readFix } from '../planner/plan.mjs?v=2';
+import { drawTrip, makeTrack, freeTrack, showPanel } from '../planner/trip.mjs?v=2';
 import { walkRoute } from './route.mjs';
 import { createPlaceService, crowdEstimate, distanceBetween, nearbyPlaces } from './places.mjs';
-import { createRadarMap } from './map.mjs?v=planner1';
+import { createRadarMap } from './map.mjs?v=streets2';
 import { createSimulation } from './simulation.mjs?v=planner1';
-import { createWalkingDirections } from './directions.mjs';
+import { createWalkingDirections } from './directions.mjs?v=2';
 import { museumVisitStatus } from './museum-hours.mjs';
 import { createVisitDetails, updateCrowdBadge } from './visit-details.mjs';
 
 const byId = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const request = params.has('minutes') ? buildPlan(Object.fromEntries(params),readFix()) : null;
+const request = params.has('minutes') ? buildPlan(Object.fromEntries(params),readFix(),params.get('via') || '') : null;
 const plan = request?.stops ? request : null;
-const route = plan ? makeTrack(plan) : walkRoute;
+const route = plan ? makeTrack(plan) : freeTrack();
 const start = route[0];
 let markStep;
 let position = start;
@@ -39,7 +39,7 @@ const directionTitle = byId('directions-target');
 const directionSummary = byId('directions-summary');
 const directionOverview = byId('directions-overview');
 const directionNote = byId('directions-note');
-const directions = createWalkingDirections(showDirections);
+const directions = createWalkingDirections(showDirections,plan?.options.path==='quiet');
 const defaultDestination = { ...walkRoute[0], id: 'ulus-square', name: 'Ulus Meydanı' };
 const statuses = {
   loading: 'OpenStreetMap yükleniyor. Yerel noktalar gösteriliyor.',
@@ -219,6 +219,9 @@ function showDirections({ state, target, route, fit }) {
   };
   let summary = labels[state];
   if (ready) {
+    directionNote.textContent = route.local
+      ? 'Yerel yaya ağı · En yakın sokak noktaları arasındaki tahmini yol. Geçitleri yerinde kontrol et.'
+      : 'OSRM yaya tarifi · Yoğunluk tercihi uygulanmaz. Geçitleri yerinde kontrol et.';
     const distance = route.distance >= 1000
       ? `${(route.distance / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1 })} km`
       : `${Math.round(route.distance)} m`;
@@ -236,21 +239,21 @@ function initialize() {
     resetTrace(next);
     setLocation(next, 'Haritada seçilen konum');
     update();
-  }, target => requestWalkTo(target));
+  }, target => requestWalkTo(target), plan?.options.hour);
 
   const simulation = createSimulation(route, (next, index, waypoint) => {
     const point = route[index];
     setLocation(next, index === route.length - 1 ? 'Yürüyüş tamamlandı' : point.label, true);
-    if (waypoint && plan) {
+    if (waypoint && plan && (index===0 || point.stay)) {
       markStep(point.step);
       selectedTarget = plan.stops[point.step] ?? plan.stops.at(-1);
     }
     const now = performance.now();
-    if (waypoint || now - lastRender >= 200) {
+    if ((waypoint && (!plan || point.stay || index===0)) || now - lastRender >= 200) {
       lastRender = now;
       byId('sim-step-label').textContent = plan
         ? `${point.step}/${plan.stops.length} · ${point.label}`
-        : `${index + 1}/${route.length} · ${point.label}`;
+        : `${point.step + 1}/${walkRoute.length} · ${point.label}`;
       update();
     }
   }, state => {

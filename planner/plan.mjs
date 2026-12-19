@@ -1,5 +1,4 @@
-// Offline, deterministic demo. Times model sightseeing trips, not turn-by-turn directions.
-import { distanceBetween } from '../radar/places.mjs';
+import { snap, streetPath, modelHour, validHour, ankaraHour } from './network.mjs';
 import { altindagPlaces, walkRoute } from '../radar/route.mjs';
 
 const local = id => altindagPlaces.find(p => p.id === 'local/' + id);
@@ -36,14 +35,14 @@ export const themes = {
   han: { title: 'Tarihi hanlar', priority: ['sulu','cukur','cengel','arslan','kelime'], order: ['sulu','anadolu','kelime','erimtan','cukur','cengel','arslan'] }
 };
 export const modes = { walk: 'Yürüyüş', bus: 'Otobüs + yürüyüş', car: 'Araç + yürüyüş' };
-export const defaults = Object.freeze({ start:'ulus', minutes:90, stay:15, theme:'kale', mode:'walk', path:'short', keep:'' });
+export const defaults = Object.freeze({ hour:ankaraHour(), start:'ulus', minutes:90, stay:15, theme:'kale', mode:'walk', path:'short', keep:'' });
 export const durations = [30,60,90,120];
 export const stays = [10,15,20];
 const valid = (v, list, fallback) => list.includes(v) ? v : fallback;
 export function normalize(input = {}) {
   const start = valid(input.start, ['ulus','gate','gps'], defaults.start);
   return {
-    start,
+    start, hour:validHour(input.hour),
     minutes: valid(Number(input.minutes), durations, defaults.minutes),
     stay: valid(Number(input.stay), stays, defaults.stay),
     theme: valid(input.theme, Object.keys(themes), defaults.theme),
@@ -61,54 +60,101 @@ export function validFix(p) {
 
 // The first transfer models the sample itinerary in the course demo, not a timetable.
 const transfers = {
-  bus: { name:'Bent Deresi', key:'bus', lat:39.9443, lng:32.863, minutes:7, label:'312 · Anafartalar → Bent Deresi' },
+  bus: { name:'Bent Deresi çevresi', key:'bus', lat:39.944256, lng:32.861812, minutes:7, label:'312 · Anafartalar → Bent Deresi' },
   car: { ...origins.gate, key:'car', minutes:7, label:'Kale çevresinde park et' }
 };
-function walkTime(from, to, quiet) {
-  if (from.key === 'ulus' && to.key === 'kale') return quiet ? 19 : 13;
-  const metres = distanceBetween(from, to);
-  if (metres < 12) return 0;
-  return Math.max(1, Math.round(metres * (quiet ? 1.47 : 1.2) / 76));
+const snapped=new WeakMap();
+function access(place) {
+  if (!snapped.has(place)) snapped.set(place,snap(place));
+  return snapped.get(place);
 }
+const minutesFor = metres => Math.ceil(metres / 76);
+export function measure(legs,transfer) {
+  const metres=legs.reduce((v,leg)=>v+leg.metres,0);
+  const load=legs.reduce((v,leg)=>v+leg.weighted,0);
+  const travel=minutesFor(metres)+(transfer?.minutes||0);
+  return {metres,travel,density:metres?Math.round(load/metres):0};
+}
+export const formatDistance = metres => metres>=1000
+  ? (metres/1000).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' km'
+  : Math.round(metres)+' m';
 
-export function buildPlan(input, fix) {
-  const options = normalize(input);
-  const { start, minutes, stay, theme, mode, path, keep } = options;
-  if (start === 'gps' && !validFix(fix)) return { error:'Başlangıç için konumunu al veya bir meydan seç.' };
-  const origin = start === 'gps' ? { lat:fix.lat, lng:fix.lng, key:'gps', name:'Konumum' } : origins[start];
-  const transfer = transfers[mode];
-  const { priority, order } = themes[theme];
-  const candidates = order.filter(key => key === keep || priority.includes(key));
-  let best, minimum = Infinity;
-  // Enumerate at most 64 subsets. Every route ends at the castle and respects the pin.
-  for (let mask = 0; mask < 2 ** candidates.length; mask++) {
-    const keys = candidates.filter((_, i) => mask & (1 << i));
-    if (keep && !keys.includes(keep)) continue;
-    keys.push('kale');
-    let previous = transfer || origin;
-    let travel = transfer?.minutes || 0;
-    const stops = keys.map((key, i) => {
-      const place = sites[key];
-      const leg = walkTime(previous, place, path === 'quiet');
-      previous = place;
-      travel += leg;
-      return { ...place, leg, stay, arrival:travel + i * stay };
-    });
-    const visits = stops.length * stay;
-    const total = travel + visits;
-    minimum = Math.min(minimum, total);
-    if (total > minutes) continue;
-    const score = priority.reduce((s, key, i) => s + (keys.includes(key) ? 2 ** (priority.length-i) : 0), 0);
-    if (!best || stops.length > best.stops.length ||
-        (stops.length === best.stops.length && score > best.score)) {
-      best = { origin, transfer, stops, travel, visits, total, left:minutes-total, options, score };
+export function buildPlan(input, fix, via='') {
+  const options=normalize(input);
+  const {start,minutes,stay,theme,mode,path,keep,hour}=options;
+  if (start==='gps' && !validFix(fix)) return {error:'Başlangıç için konumunu al veya bir meydan seç.'};
+  const origin=start==='gps' ? {lat:fix.lat,lng:fix.lng,key:'gps',name:'Konumum'} : origins[start];
+  const transfer=transfers[mode];
+  const begin=transfer||origin;
+  if (access(begin).distance>100) {
+    return {error:'Konumun Kale çevresindeki yaya ağından uzak. Ulus veya Kale Meydanı’nı seç.'};
+  }
+  modelHour(hour);
+  const {priority,order}=themes[theme];
+  const pool=order.filter(k=>priority.includes(k)||k===keep);
+  const pinned=via.split(',').filter(Boolean);
+  const fixed=pinned.at(-1)==='kale' && new Set(pinned).size===pinned.length &&
+    pinned.slice(0,-1).every(k=>pool.includes(k)) && (!keep||pinned.includes(keep));
+  const cache=new Map();
+  function leg(a,b,quiet) {
+    const key=a.key+'-'+b.key+'-'+quiet;
+    if (!cache.has(key)) {
+      const first=access(a).id, last=access(b).id;
+      const fast=streetPath(first,last);
+      const alt=quiet && fast ? streetPath(first,last,true) : null;
+      const better=alt && alt.metres && alt.weighted/alt.metres<fast.weighted/fast.metres;
+      cache.set(key,better ? alt : quiet && fast ? {...fast,cost:fast.quietCost} : fast);
+    }
+    return cache.get(key);
+  }
+  let best, minimum=Infinity;
+  // Explore feasible orders. The final visit is always the castle.
+  function visit(last,keys,legs,metres,cost,score) {
+    if (!fixed || keys.length===pinned.length-1) {
+      if (!keep || keys.includes(keep)) {
+        const end=leg(last,sites.kale,path==='quiet');
+        if (!end) return;
+        const total=minutesFor(metres+end.metres)+(transfer?.minutes||0)+(keys.length+1)*stay;
+        minimum=Math.min(minimum,total);
+        if (total<=minutes && (!best || keys.length>best.count ||
+            (keys.length===best.count && (score>best.score || (score===best.score && cost+end.cost<best.cost))))) {
+          best={keys:[...keys,'kale'],legs:[...legs,end],score,count:keys.length,cost:cost+end.cost};
+        }
+      }
+    }
+    if (keys.length>=pool.length || (fixed && keys.length>=pinned.length-1)) return;
+    for (const k of fixed ? [pinned[keys.length]] : pool) {
+      if (keys.includes(k)) continue;
+      const next=leg(last,sites[k],path==='quiet');
+      if (!next) continue;
+      const distance=metres+next.metres;
+      const lower=minutesFor(distance)+(transfer?.minutes||0)+(keys.length+2)*stay;
+      if (lower>minutes && lower>=minimum) continue;
+      const rank=priority.indexOf(k);
+      visit(sites[k],[...keys,k],[...legs,next],distance,cost+next.cost,score+(rank<0?0:2**(priority.length-rank)));
     }
   }
-  if (best) return best;
-  const extra = minimum > 120 ? 'Başlangıç noktasını değiştir.' : 'Süreyi artır veya durak başına daha az zaman ayır.';
-  return { error:'Bu seçimler için en az ' + minimum.toLocaleString('tr-TR') + ' dk gerekiyor. ' + extra, minimum };
+  visit(begin,[],[],0,0,0);
+  if (!best) {
+    if (!Number.isFinite(minimum)) return {error:'Yaya ağına bağlanılamadı. Başlangıç noktasını değiştir.'};
+    return {minimum,error:'Bu seçimler için en az '+minimum+' dk gerekiyor. Süreyi artır veya ziyaretleri kısalt.'};
+  }
+  const {keys,legs}=best;
+  const altLegs=keys.map((k,i)=>leg(i?sites[keys[i-1]]:begin,sites[k],path!=='quiet'));
+  const main=measure(legs,transfer);
+  const visits=keys.length*stay, total=main.travel+visits;
+  const alternative=altLegs.every(Boolean)?measure(altLegs,transfer):null;
+  let cumulative=0;
+  const stops=keys.map((key,i)=>{
+    const item=sites[key], segment=legs[i];
+    const before=minutesFor(cumulative);
+    cumulative+=segment.metres;
+    const elapsed=minutesFor(cumulative);
+    return {...item,leg:elapsed-before,stay,arrival:elapsed+(transfer?.minutes||0)+i*stay,
+      metres:segment.metres,streets:segment.names,access:access(item)};
+  });
+  return {origin,transfer,stops,legs,altLegs,alternative,...main,visits,total,left:minutes-total,options};
 }
-
 export function readFix() {
   try { return JSON.parse(sessionStorage.getItem('rabicit:origin')); } catch { return null; }
 }

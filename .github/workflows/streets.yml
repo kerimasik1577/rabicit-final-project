@@ -1,9 +1,6 @@
 name: Build Ankara pedestrian network
 on:
   workflow_dispatch:
-  push:
-    branches: ['codex/ankara-street-routing']
-    paths: ['scripts/streets.py', '.github/workflows/streets.yml']
 permissions:
   contents: read
 jobs:
