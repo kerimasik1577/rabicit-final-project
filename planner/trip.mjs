@@ -1,5 +1,5 @@
 import { byKey } from '../culture/bank.mjs';
-import { themes, modes, planQuery, formatDistance } from './plan.mjs?v=2';
+import { themes, modes, planQuery, formatDistance } from './plan.mjs?v=rev1';
 import { points, snap, streetPath } from './network.mjs';
 import { walkRoute } from '../radar/route.mjs';
 import { museumVisitStatus } from '../radar/museum-hours.mjs';
@@ -23,14 +23,15 @@ export function freeTrack() {
   return makeTrack({origin:stops[0],stops:stops.slice(1),legs}).map(p=>({...p,pause:false}));
 }
 
-function compare(plan) {
+function compare(plan, onPath) {
   const box=byId('compare');
+  box.replaceChildren();
   const {options, alternative, stops, visits}=plan;
   const quiet=options.path==='quiet';
   const different=alternative && plan.legs.some((leg,i)=>leg.ids.join()!==plan.altLegs[i].ids.join());
   function card(data,isQuiet,active) {
     const excess=data.travel+visits-options.minutes;
-    const link=document.createElement(active||excess>0?'div':'a');
+    const link=document.createElement(active||excess>0?'div':'button');
     link.className='variant'+(active?' active':'');
     const title=document.createElement('b');
     title.textContent=(isQuiet?'Daha sakin':'En kısa')+(active?' · Seçili':excess>0?' · '+excess+' dk fazla':' · Seç');
@@ -38,7 +39,8 @@ function compare(plan) {
     detail.textContent=formatDistance(data.metres)+' · '+(data.travel-(plan.transfer?.minutes||0))+' dk yürüme · '+data.density+'/100 yoğunluk';
     link.append(title,detail);
     if (!active && excess<=0) {
-      link.href='./radar.html?'+planQuery({...options,path:isQuiet?'quiet':'short'})+'&via='+stops.map(s=>s.key).join(',');
+      link.type='button';
+      link.onclick=()=>onPath(isQuiet?'quiet':'short');
     }
     box.append(link);
   }
@@ -58,22 +60,25 @@ export function showPanel(on) {
   document.querySelector('.radar-sidebar').classList.toggle('planned',on);
 }
 
-export function drawTrip(plan, route, radar, onWalk) {
+export function drawTrip(plan, route, radar, onWalk, onPath, initialOptions) {
   const { options, origin, stops, transfer, total, left, visits, travel } = plan;
   byId('switcher').hidden = false;
   byId('my-plan').onclick = () => showPanel(true);
   byId('around').onclick = () => showPanel(false);
   showPanel(true);
   byId('trip-title').textContent = themes[options.theme].title;
-  byId('edit-plan').href = './?' + planQuery(options) + '#plan';
+  byId('edit-plan').href = './?' + planQuery(initialOptions || options) + '#plan';
   document.querySelector('.site-brand').href = byId('edit-plan').href;
   byId('trip-meta').textContent = [modes[options.mode], options.path === 'quiet' ? 'Sakin rota' : 'Kısa rota', stops.length + ' durak'].join(' · ');
   byId('trip-budget').textContent = total + ' / ' + options.minutes + ' dk · ' + travel + ' dk yol + ' + visits + ' dk ziyaret · ' + left + ' dk kalır';
   byId('trip-note').textContent = 'Başlat ile simülasyonu dene. Her durakta quiz açılır. Haritaya dönüp Sürdür ile ilerle. Sokak yoğunluğu seçilen saat için simüle edilir. Duraklar en yakın yaya ağı noktasında gösterilir. Gerçek konumundan yaya tarifi için bir durakta Buraya yürü’yü seç. Saatler ve doluluk değişebilir.';
   if (transfer) byId('trip-note').textContent += ' Harita ve simülasyon örnek aktarmadan sonraki yürüyüşü gösterir.';
   const list = byId('trip-stops');
+  list.replaceChildren();
+  byId('trip').scrollTop = 0;
+  byId('edit-plan').textContent = plan.revised ? 'Yeni gezi' : 'Düzenle';
   const nodes = [];
-  const view = radar.plan(route,stops,compare(plan));
+  const view = radar.plan(route,stops,compare(plan,onPath));
   byId('frame-trip').onclick = view.fit;
   function add(point, index, sub) {
     const item = document.createElement('div');

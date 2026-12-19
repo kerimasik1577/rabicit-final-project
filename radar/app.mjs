@@ -1,11 +1,13 @@
+import { progress } from '../planner/replan.mjs';
+import { installRevision, recoverTrip } from '../planner/revision-ui.mjs';
 import { openQuiz } from '../culture/passport.mjs';
 import { forPlace, walkKeys } from '../culture/bank.mjs';
-import { buildPlan, readFix } from '../planner/plan.mjs?v=2';
-import { drawTrip, makeTrack, freeTrack, showPanel } from '../planner/trip.mjs?v=culture1';
+import { buildPlan, readFix } from '../planner/plan.mjs?v=rev1';
+import { drawTrip, makeTrack, freeTrack, showPanel } from '../planner/trip.mjs?v=rev1';
 import { walkRoute } from './route.mjs';
 import { createPlaceService, crowdEstimate, distanceBetween, nearbyPlaces } from './places.mjs';
-import { createRadarMap } from './map.mjs?v=culture1';
-import { createSimulation } from './simulation.mjs?v=planner1';
+import { createRadarMap } from './map.mjs?v=rev1';
+import { createSimulation } from './simulation.mjs?v=rev1';
 import { createWalkingDirections } from './directions.mjs?v=2';
 import { museumVisitStatus } from './museum-hours.mjs';
 import { createVisitDetails, updateCrowdBadge } from './visit-details.mjs';
@@ -13,9 +15,9 @@ import { createVisitDetails, updateCrowdBadge } from './visit-details.mjs';
 const byId = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const request = params.has('minutes') ? buildPlan(Object.fromEntries(params),readFix(),params.get('via') || '') : null;
-const plan = request?.stops ? request : null;
-const route = plan ? makeTrack(plan) : freeTrack();
-const start = route[0];
+let plan = request?.stops ? recoverTrip(request) || request : null;
+let route = plan ? makeTrack(plan) : freeTrack();
+let start = route[0];
 let markStep;
 let position = start;
 let title = start.label;
@@ -41,7 +43,7 @@ const directionTitle = byId('directions-target');
 const directionSummary = byId('directions-summary');
 const directionOverview = byId('directions-overview');
 const directionNote = byId('directions-note');
-const directions = createWalkingDirections(showDirections,plan?.options.path==='quiet');
+let directions = createWalkingDirections(showDirections,plan?.options.path==='quiet');
 const defaultDestination = { ...walkRoute[0], id: 'ulus-square', name: 'Ulus Meydanı' };
 const statuses = {
   loading: 'OpenStreetMap yükleniyor. Yerel noktalar gösteriliyor.',
@@ -246,7 +248,8 @@ function initialize() {
     update();
   }, target => requestWalkTo(target), plan?.options.hour);
 
-  const simulation = createSimulation(route, (next, index, waypoint) => {
+  let gpsStart, gpsDone=[];
+  function moveSimulation(next,index,waypoint) {
     const point = route[index];
     setLocation(next, index === route.length - 1 ? 'Yürüyüş tamamlandı' : point.label, true);
     if (waypoint && plan && (index===0 || point.stay)) {
@@ -269,14 +272,17 @@ function initialize() {
         : `${point.step + 1}/${walkRoute.length} · ${point.label}`;
       update();
     }
-  }, state => {
+  }
+  function simulationState(state) {
     const labels = { ready: 'Başlat', walking: 'Duraklat', paused: 'Sürdür', finished: 'Yeniden başlat' };
     byId('sim-text').textContent = labels[state];
     byId('sim-icon').textContent = state === 'walking' ? '⏸' : '🚶';
     byId('sim-progress-card').hidden = state === 'ready';
     if (state === 'paused') render();
     if (state === 'ready') markStep?.(0);
-  });
+    byId('sim-replan').hidden = !plan || state==='finished';
+  }
+  let simulation = createSimulation(route, moveSimulation, simulationState);
 
   window.addEventListener('culture:open', () => {
     if (simulation.state === 'walking') simulation.toggle();
@@ -309,6 +315,10 @@ function initialize() {
       render();
       return;
     }
+    const prior=plan && simulation.state!=='finished' && simulation.state!=='ready'
+      ? progress(plan,simulation.step,simulation.metres,true) : null;
+    gpsDone=prior?.done || [];
+    gpsStart=Date.now()-(prior?.spent||0)*60000;
     simulation.reset();
     follow = true;
     const run = ++gpsRun;
@@ -351,7 +361,31 @@ function initialize() {
   };
 
   if (plan) {
-    markStep = drawTrip(plan, route, radar, requestWalkTo);
+    function snapshot() {
+      if (simulation.state==='walking') simulation.toggle();
+      const gps=gpsWatch!==null;
+      return {plan,position:gps?gpsFix:position,step:simulation.step,metres:simulation.metres,
+        started:simulation.state!=='ready',gpsDone,gpsMinutes:gps?Math.floor((Date.now()-gpsStart)/60000):null};
+    }
+    const onPath=installRevision(snapshot, next=>{
+      simulation.reset();
+      directions.clear();
+      plan=next;
+      route=makeTrack(plan);
+      start=route[0];
+      selectedTarget=plan.stops[0];
+      directions=createWalkingDirections(showDirections,plan.options.path==='quiet');
+      simulation=createSimulation(route,moveSimulation,simulationState);
+      simulation.setSpeed(byId('sim-speed').value);
+      follow=true;
+      if (gpsWatch!==null) { gpsStart=Date.now(); gpsDone=[]; }
+      resetTrace(gpsFix || start);
+      setLocation(gpsFix || start, gpsFix?'Cihaz konumu':start.label);
+      markStep=drawTrip(plan,route,radar,requestWalkTo,onPath,request.options);
+      update();
+    });
+    markStep = drawTrip(plan, route, radar, requestWalkTo,onPath,request.options);
+    if (plan.revised) byId('revision-note').textContent='Son onayladığın rota bu sekmede yeniden açıldı.';
     byId('sim-speed').value = '20';
     simulation.setSpeed(20);
   } else if (request?.error) {

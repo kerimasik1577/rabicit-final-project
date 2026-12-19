@@ -68,7 +68,7 @@ function access(place) {
   if (!snapped.has(place)) snapped.set(place,snap(place));
   return snapped.get(place);
 }
-const minutesFor = metres => Math.ceil(metres / 76);
+export const minutesFor = metres => Math.ceil(metres / 76);
 export function measure(legs,transfer) {
   const metres=legs.reduce((v,leg)=>v+leg.metres,0);
   const load=legs.reduce((v,leg)=>v+leg.weighted,0);
@@ -95,18 +95,7 @@ export function buildPlan(input, fix, via='') {
   const pinned=via.split(',').filter(Boolean);
   const fixed=pinned.at(-1)==='kale' && new Set(pinned).size===pinned.length &&
     pinned.slice(0,-1).every(k=>pool.includes(k)) && (!keep||pinned.includes(keep));
-  const cache=new Map();
-  function leg(a,b,quiet) {
-    const key=a.key+'-'+b.key+'-'+quiet;
-    if (!cache.has(key)) {
-      const first=access(a).id, last=access(b).id;
-      const fast=streetPath(first,last);
-      const alt=quiet && fast ? streetPath(first,last,true) : null;
-      const better=alt && alt.metres && alt.weighted/alt.metres<fast.weighted/fast.metres;
-      cache.set(key,better ? alt : quiet && fast ? {...fast,cost:fast.quietCost} : fast);
-    }
-    return cache.get(key);
-  }
+  const leg=streetLegs();
   let best, minimum=Infinity;
   // Explore feasible orders. The final visit is always the castle.
   function visit(last,keys,legs,metres,cost,score) {
@@ -139,14 +128,35 @@ export function buildPlan(input, fix, via='') {
     if (!Number.isFinite(minimum)) return {error:'Yaya ağına bağlanılamadı. Başlangıç noktasını değiştir.'};
     return {minimum,error:'Bu seçimler için en az '+minimum+' dk gerekiyor. Süreyi artır veya ziyaretleri kısalt.'};
   }
-  const {keys,legs}=best;
-  const altLegs=keys.map((k,i)=>leg(i?sites[keys[i-1]]:begin,sites[k],path!=='quiet'));
+  return assemble(options, origin, transfer, best.keys, best.legs, leg, sites);
+}
+
+export function streetLegs() {
+  const cache=new Map();
+  return function leg(a,b,quiet) {
+    const key=a.key+'-'+b.key+'-'+quiet;
+    if (!cache.has(key)) {
+      const first=access(a).id, last=access(b).id;
+      const fast=streetPath(first,last);
+      const alt=quiet && fast ? streetPath(first,last,true) : null;
+      const better=alt && alt.metres && alt.weighted/alt.metres<fast.weighted/fast.metres;
+      cache.set(key,better ? alt : quiet && fast ? {...fast,cost:fast.quietCost} : fast);
+    }
+    return cache.get(key);
+  };
+}
+
+// The planner and live revisions share rounding, visit times and the alternative path.
+export function assemble(options, origin, transfer, keys, legs, leg, catalog) {
+  const {path,stay,minutes}=options;
+  const begin=transfer||origin;
+  const altLegs=keys.map((k,i)=>leg(i?catalog[keys[i-1]]:begin,catalog[k],path!=='quiet'));
   const main=measure(legs,transfer);
   const visits=keys.length*stay, total=main.travel+visits;
   const alternative=altLegs.every(Boolean)?measure(altLegs,transfer):null;
   let cumulative=0;
   const stops=keys.map((key,i)=>{
-    const item=sites[key], segment=legs[i];
+    const item=catalog[key], segment=legs[i];
     const before=minutesFor(cumulative);
     cumulative+=segment.metres;
     const elapsed=minutesFor(cumulative);

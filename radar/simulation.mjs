@@ -4,6 +4,8 @@ const WALK_SPEED = 1.45;
 
 export function createSimulation(route, update, stateChanged) {
   const lengths = route.slice(1).map((end, index) => distanceBetween(route[index], end));
+  const cumulative = [0];
+  for (const length of lengths) cumulative.push(cumulative.at(-1)+length);
   let segment = 0;
   let travelled = 0;
   let previousTime = null;
@@ -76,6 +78,8 @@ export function createSimulation(route, update, stateChanged) {
   return {
     toggle, reset,
     setSpeed: value => { speed = Number(value); },
+    get step() { return route[segment].step ?? 0; },
+    get metres() { return Math.min(cumulative.at(-1), cumulative[segment]+travelled); },
     get state() { return state; }
   };
 }
