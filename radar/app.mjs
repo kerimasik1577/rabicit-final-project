@@ -1,8 +1,10 @@
+import { openQuiz } from '../culture/passport.mjs';
+import { forPlace, walkKeys } from '../culture/bank.mjs';
 import { buildPlan, readFix } from '../planner/plan.mjs?v=2';
-import { drawTrip, makeTrack, freeTrack, showPanel } from '../planner/trip.mjs?v=2';
+import { drawTrip, makeTrack, freeTrack, showPanel } from '../planner/trip.mjs?v=culture1';
 import { walkRoute } from './route.mjs';
 import { createPlaceService, crowdEstimate, distanceBetween, nearbyPlaces } from './places.mjs';
-import { createRadarMap } from './map.mjs?v=streets2';
+import { createRadarMap } from './map.mjs?v=culture1';
 import { createSimulation } from './simulation.mjs?v=planner1';
 import { createWalkingDirections } from './directions.mjs?v=2';
 import { museumVisitStatus } from './museum-hours.mjs';
@@ -207,6 +209,9 @@ function showDirections({ state, target, route, fit }) {
   directionCard.hidden = state === 'idle';
   directionOverview.hidden = directionNote.hidden = !ready;
   radar?.setDirections(route?.line ?? [], target);
+  const near = state === 'near' && forPlace(target);
+  byId('near-quiz').hidden = !near;
+  if (near) byId('near-quiz').dataset.quiz = near.key;
   if (state === 'idle') return;
 
   directionTitle.textContent = target.name;
@@ -246,7 +251,15 @@ function initialize() {
     setLocation(next, index === route.length - 1 ? 'Yürüyüş tamamlandı' : point.label, true);
     if (waypoint && plan && (index===0 || point.stay)) {
       markStep(point.step);
+      if (point.stay) {
+        const stop = plan.stops[point.step-1];
+        queueMicrotask(() => openQuiz(stop.key));
+      }
       selectedTarget = plan.stops[point.step] ?? plan.stops.at(-1);
+    }
+    if (!plan && waypoint) {
+      byId('sim-quiz').hidden = false;
+      byId('sim-quiz').dataset.quiz = walkKeys[point.step];
     }
     const now = performance.now();
     if ((waypoint && (!plan || point.stay || index===0)) || now - lastRender >= 200) {
@@ -263,6 +276,10 @@ function initialize() {
     byId('sim-progress-card').hidden = state === 'ready';
     if (state === 'paused') render();
     if (state === 'ready') markStep?.(0);
+  });
+
+  window.addEventListener('culture:open', () => {
+    if (simulation.state === 'walking') simulation.toggle();
   });
 
   function toggleWalk() {

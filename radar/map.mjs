@@ -1,3 +1,4 @@
+import { forPlace } from '../culture/bank.mjs';
 import { attachHeat } from '../planner/heat.mjs';
 import { RADIUS_METERS } from './places.mjs';
 import { createVisitDetails, updateCrowdBadge } from './visit-details.mjs';
@@ -35,6 +36,14 @@ function popupContent(place, onWalkTo) {
   routeButton.textContent = 'Buraya yürü';
   routeButton.addEventListener('click', () => onWalkTo(place));
   card.append(title, distance, visit.container, badge, routeButton);
+  const stop = forPlace(place);
+  if (stop) {
+    const quiz = document.createElement('button');
+    quiz.type = 'button';
+    quiz.dataset.quiz = stop.key;
+    quiz.textContent = 'Görsel quiz';
+    card.append(quiz);
+  }
   return {
     card,
     update(current) {

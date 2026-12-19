@@ -22,6 +22,27 @@ gereken en kısa süre gösterilir.
   kaydedilen tercihlere eklenmez. Sekmede sessionStorage kullanılır.
   Harita, yakındaki noktalar ve yaya tarifi için aşağıdaki dış servisler kullanılır.
 
+### [Kültür pasaportu](https://kerimasik1577.github.io/rabicit-final-project/#pasaport)
+
+18 durakta birer temsili çizim ve üçer soru bulunur. Çizimler yapay zekâyla
+üretildi. Mimari ayrıntıları ve eserleri birebir belgelemeyi amaçlamaz.
+Planlı gezide ara duraklarda ve son durakta quiz kendiliğinden açılır.
+Quizi kapatıp geziye devam edebilirsin. Serbest yürüyüşte **Quiz** ile
+ilgili durağa geçebilirsin. Pasaporttan konum izni vermeden de oynayabilirsin.
+
+Her soruyu bir kez yanıtla. Üçüncü yanıt, sonucu bu tarayıcıda saklar.
+Yarım kalan denemeler sayılmaz. Aynı denemede üç doğru bir damga ve
+bir temsili %10 restoran kuponu kazandırır. Kuponların ticari geçerliliği
+ve nakit değeri yoktur. Yeni denemeler ilk kazanım tarihini değiştirmez.
+Site verileri silinirse ilerleme kaybolur. Depolama engelliyse sonuçlar
+yalnızca mevcut sayfada tutulur. Konum veya hesap bilgisi saklanmaz.
+
+Soru ve çizim eşleştirmeleri [soru bankasında](culture/bank.mjs),
+puan ve kayıt kuralları [ilerleme modülünde](culture/progress.mjs) bulunur.
+İçerik için başvuru bağlantıları [Zafer Anıtı](https://www.altindag.gov.tr/ulus-ataturk-heykeli),
+[Augustus Tapınağı](https://turkishmuseums.kprod.kultur.gov.tr/museum/detail/1946-ankara-augustus-tapinagi/1946/1)
+ve [hamam örenyeri](https://muze.gov.tr/muze-detay?DistId=MRK&SectionId=ROM02).
+
 ### Sokak ağı ve ısı haritası
 
 Yaya ağı 19 Aralık 2026 tarihinde [OpenStreetMap](https://www.openstreetmap.org/copyright)

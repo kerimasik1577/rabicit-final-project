@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./radar/radar.css?v=3afd27f09911" />
   <link rel="stylesheet" href="./planner/radar.css?v=2">
+  <link rel="stylesheet" href="./culture/passport.css">
 </head>
 <body>
   <header class="site-header">
@@ -29,6 +30,7 @@
       </nav>
 
       <div class="header-actions">
+        <button type="button" data-book>Pasaport</button>
         <time id="ankara-clock" aria-label="Ankara saati" title="Ankara saati">--:--</time>
         <button type="button" id="btn-gps" class="gps-button" aria-pressed="false">
           <span aria-hidden="true">⌖</span>
@@ -72,6 +74,7 @@
         <div id="sim-progress-card" class="sim-progress" hidden>
           <strong>Rota</strong>
           <span id="sim-step-label">Ulus Meydanı</span>
+          <button type="button" id="sim-quiz" hidden>Quiz</button>
         </div>
       </div>
     </section>
@@ -83,6 +86,7 @@
           <button id="directions-overview" type="button" hidden>Haritaya sığdır</button>
         </div>
         <p id="directions-summary" role="status"></p>
+        <button type="button" id="near-quiz" hidden>Durak quizini aç</button>
         <p id="directions-note" hidden>OpenStreetMap yaya yollarını kullanır. Yolu ve geçitleri bulunduğun yerde kontrol et.</p>
       </section>
 
@@ -126,6 +130,7 @@
   </main>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script type="module" src="./radar/app.mjs?v=streets2"></script>
+  <script type="module" src="./radar/app.mjs?v=culture1"></script>
+  <script type="module" src="./culture/passport.mjs"></script>
 </body>
 </html>

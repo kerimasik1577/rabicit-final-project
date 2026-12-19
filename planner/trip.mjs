@@ -1,3 +1,4 @@
+import { byKey } from '../culture/bank.mjs';
 import { themes, modes, planQuery, formatDistance } from './plan.mjs?v=2';
 import { points, snap, streetPath } from './network.mjs';
 import { walkRoute } from '../radar/route.mjs';
@@ -68,7 +69,7 @@ export function drawTrip(plan, route, radar, onWalk) {
   document.querySelector('.site-brand').href = byId('edit-plan').href;
   byId('trip-meta').textContent = [modes[options.mode], options.path === 'quiet' ? 'Sakin rota' : 'Kısa rota', stops.length + ' durak'].join(' · ');
   byId('trip-budget').textContent = total + ' / ' + options.minutes + ' dk · ' + travel + ' dk yol + ' + visits + ' dk ziyaret · ' + left + ' dk kalır';
-  byId('trip-note').textContent = 'Başlat ile simülasyonu dene. Her durakta Sürdür ile ilerle. Sokak yoğunluğu seçilen saat için simüle edilir. Duraklar en yakın yaya ağı noktasında gösterilir. Gerçek konumundan yaya tarifi için bir durakta Buraya yürü’yü seç. Saatler ve doluluk değişebilir.';
+  byId('trip-note').textContent = 'Başlat ile simülasyonu dene. Her durakta quiz açılır. Haritaya dönüp Sürdür ile ilerle. Sokak yoğunluğu seçilen saat için simüle edilir. Duraklar en yakın yaya ağı noktasında gösterilir. Gerçek konumundan yaya tarifi için bir durakta Buraya yürü’yü seç. Saatler ve doluluk değişebilir.';
   if (transfer) byId('trip-note').textContent += ' Harita ve simülasyon örnek aktarmadan sonraki yürüyüşü gösterir.';
   const list = byId('trip-stops');
   const nodes = [];
@@ -88,6 +89,15 @@ export function drawTrip(plan, route, radar, onWalk) {
       walk.textContent = 'Buraya yürü';
       walk.onclick = () => onWalk(point);
       item.append(walk);
+    }
+    const quizKey = point.key === 'car' ? 'gate' : point.key;
+    if (byKey.has(quizKey)) {
+      const quiz = document.createElement('button');
+      quiz.type = 'button';
+      quiz.dataset.quiz = quizKey;
+      quiz.textContent = 'Görsel quiz';
+      quiz.setAttribute('aria-label',point.name + ' görsel quizi');
+      item.append(quiz);
     }
     if (point.streets?.length) {
       const detail=document.createElement('details');
